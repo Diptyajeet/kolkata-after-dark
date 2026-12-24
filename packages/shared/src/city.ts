@@ -56,6 +56,7 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 export type ServerMessage =
+  | { type: "welcome"; you: string }
   | { type: "events"; events: CityEvent[]; latest: number }
   | { type: "reload" }
   | { type: "boats"; boats: [id: string, x: number, z: number][]; count: number };
