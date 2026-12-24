@@ -17,3 +17,5 @@ next-env.d.ts
 docs/visual-log/_wip/
 # Written by Next.js on each build
 apps/web/AGENTS.md
+# Written by the Vercel command line tool
+.vercel/
