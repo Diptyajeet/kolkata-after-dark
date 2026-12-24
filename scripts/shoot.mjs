@@ -23,7 +23,7 @@ async function one(shot) {
   const id = path.split("#")[1];
   if (id) await page.evaluate((i) => document.getElementById(i)?.scrollIntoView({ block: "center", behavior: "instant" }), id);
   if (path.includes("/m/")) await page.waitForSelector("body[data-camera='visiting'], body[data-tier='still']", { timeout: 15_000 }).catch(() => logs.push("camera did not arrive"));
-  if (process.env.CLEAN) await page.addStyleTag({ content: "main,header,[role=group],nextjs-portal{display:none!important}" });
+  if (process.env.CLEAN) await page.addStyleTag({ content: "main,main *,header,[role=group],nextjs-portal{visibility:hidden!important}" });
   // Let the camera settle: wait for frames, not for a fixed time.
   await page.evaluate(() => new Promise((r) => { let n = 0; const f = () => (++n > 75 ? r() : requestAnimationFrame(f)); f(); }));
   await page.screenshot({ path: `${out}/${name}.png` });

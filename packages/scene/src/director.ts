@@ -55,7 +55,7 @@ export class Director {
     const wide = aspect > 1.05, back = wide ? 3.5 : 4.6, side = wide ? 0.95 : 0;
     // Look past the lantern so it sits left of centre on a wide screen, and high on a tall one.
     out.position.set(l.x + vx * back, l.y - 0.35, l.z + vz * back);
-    out.target.set(l.x + vz * side, l.y - (wide ? 0.42 : 1.35), l.z - vx * side); out.fov = lens(38, aspect);
+    out.target.set(l.x + vz * side, l.y - (wide ? 0.42 : 1.95), l.z - vx * side); out.fov = lens(38, aspect);
     return true;
   }
   private home(to: "path" | "roam", out: Pose, aspect: number) {
