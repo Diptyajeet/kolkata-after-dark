@@ -10,7 +10,7 @@
   "workflows": [{ "name": "process-memory", "binding": "PROCESS", "class_name": "ProcessMemory" }],
   // Catches up on anything the web server could not send at once.
   "triggers": { "crons": ["*/2 * * * *"] },
-  // Set SITE_URL to the web address when deploying. INTERNAL_SECRET is a secret, never a var.
-  "vars": { "SITE_URL": "http://localhost:3000" },
+  // The live website. Local scripts replace it with their own address. INTERNAL_SECRET is a secret, never a var.
+  "vars": { "SITE_URL": "https://kolkata-after-dark.vercel.app" },
   "observability": { "enabled": true }
 }

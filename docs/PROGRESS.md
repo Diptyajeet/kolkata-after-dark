@@ -1,20 +1,21 @@
 # Progress
 
-State on 24 December 2026.
+State on 25 December 2026. Live at https://kolkata-after-dark.vercel.app
 
 | Milestone | State |
 |---|---|
 | M1. Style frame | Done |
-| M2. District 1 | Done. Not deployed, steps are in `OWNER_TODO.md` |
+| M2. District 1 | Done |
 | M3. Backend | Done |
 | M4. Live city | Done. 200 connections held |
 | M5. Search, threads, share images, Bengali | Done |
 | M6. Districts 2 and 3 | Done. Memory is stable between districts |
-| M7. Release | Done, except what needs the owner |
+| M7. Release | Live for reading. Leaving memories opens when the owner adds a sign-in method |
 
 ## Not done, or not proven
 
-- Nothing is deployed, so nothing is proven on Vercel, Neon, Cloudflare or Resend. Locally the same Worker code runs in Wrangler.
+- Live and tested: the walk, reading, search, share images and live connections, on Vercel, Neon and Cloudflare.
+- Not live yet: signing in, leaving a memory, moderation, photos and sounds. They need a sign-in method and Cloudflare R2. They pass every test locally.
 - Google and GitHub sign-in, email delivery and search by meaning were never run, because they need keys.
 - No real phone, and no screen reader used by a person. Automatic checks and a keyboard journey pass.
 - Sounds were not judged by ear.

@@ -75,8 +75,30 @@ The screen shows 60 frames a second, so 60 is the most this can report.
 
 Everything ran on the same laptop: the visitors, the Worker simulation, the website and PGlite. This shows that the design holds 200 people. It does not predict the speed on Cloudflare or with real Postgres.
 
+## The live site
+
+`BASE_URL=https://kolkata-after-dark.vercel.app node scripts/bench-web.mjs vitals` on 25 December 2026 (India time), from the same laptop in India. Same simulated phone: 4 times slower processor, 1.6 Mbit/s, 150 ms delay. Middle of 3 runs.
+
+| Page | LCP | CLS | Slowest tap | Downloaded | 3D shown after |
+|---|---|---|---|---|---|
+| Home | 1.33 s | 0.000 | 104 ms | 910 KB | 9.0 s |
+| All memories | 1.13 s | 0.002 | under 16 ms | 494 KB | no 3D |
+| One memory | 1.07 s | 0.000 | 200 ms | 813 KB | 8.8 s |
+
+The slowest tap on a memory page is 200 ms, just over the target of under 200 ms.
+
+Time for a whole answer, without the simulated phone:
+
+| Address | Server in Washington, 3 requests | Server in Singapore, 4 requests |
+|---|---|---|
+| `/api/city/howrah` | 1.52 to 3.01 s | 0.44 to 0.48 s |
+| `/memories` | 0.64 to 2.10 s | 0.31 to 0.34 s |
+
+The first deployment ran in Washington, Vercel's default, while the database is in Singapore. Moving the server next to the database made the difference.
+
+The 200-visitor load test has not been run against the live service, because it would use up the free daily limit.
+
 ## Not measured
 
 - A real phone. The target there is 30 frames a second
 - INP from real visitors
-- A deployed site

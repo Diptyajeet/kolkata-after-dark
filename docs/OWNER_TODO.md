@@ -6,48 +6,31 @@ Things only you can do, in order. Nothing here is needed to run the project on y
 
 - [ ] Install pnpm once: `npm install -g pnpm`
 - [ ] Run `pnpm install`, then `pnpm dev`, and walk through the city
-- [ ] Open it on your own phone. No real phone has been tested. The local site only answers on this computer, so do this after step 3
+- [ ] Open it on your own phone. No real phone has been tested. Use the live address
 - [ ] Turn on the sound and listen. It was made in code and nobody has judged it by ear
 
 ## 2. Content
 
 - [ ] Read every Bengali text: `apps/web/src/lib/i18n.ts` and `apps/web/src/server/samples-data.ts`. Ask a second fluent reader too
-- [ ] Decide if the 40 sample memories stay after launch. They are labelled as fiction
+- [ ] Decide if the 40 sample memories stay. They are labelled as fiction
 - [ ] Add a contact address and, if you need one, a privacy page. The About page covers only the basics
 - [ ] Choose a licence for the code. Until you add one, others have no right to reuse it
 
-## 3. Accounts and deployment
+## 3. Open the city for new memories
 
-Make two different secrets first. Run this twice and keep both somewhere safe:
+The site is live at https://kolkata-after-dark.vercel.app, but only for reading. Already set up:
 
-```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-```
+| Part | Where |
+|---|---|
+| Website | Vercel project `kolkata-after-dark`. Every push to `main` deploys it. The server runs in Singapore, set on the project |
+| Database | Neon `kolkata-db`, free plan, Singapore, with the tables and 40 samples |
+| Live service | Cloudflare Worker `kolkata-after-dark-edge`, without file storage |
+| Secrets | Made at random and stored only on Vercel and Cloudflare |
 
-**Database (Neon)**
+**File storage, for photos and sounds**
 
-- [ ] Create a Postgres project and copy the pooled connection address
-- [ ] Create the tables, in the project folder:
-
-```powershell
-$env:DATABASE_URL = "your address"
-pnpm db:migrate
-pnpm samples:add
-Remove-Item Env:DATABASE_URL
-```
-
-**Email (Resend)**
-
-- [ ] Create an account, verify a domain and make an API key. Without this nobody can sign in by email
-
-**Cloudflare**
-
-- [ ] Create an account and turn on R2. Cloudflare may ask for a payment card even when use is free
-- [ ] In `apps/edge`, run these one at a time. The secret must be the same `INTERNAL_SECRET` as on Vercel
-
-```powershell
-pnpm exec wrangler login
-```
+- [ ] In the Cloudflare dashboard, open R2 and turn it on. It may ask for a payment card even when use is free
+- [ ] In `apps/edge`, run these one at a time
 
 ```powershell
 pnpm exec wrangler r2 bucket create kolkata-after-dark-files
@@ -57,40 +40,45 @@ pnpm exec wrangler r2 bucket create kolkata-after-dark-files
 pnpm exec wrangler deploy
 ```
 
+**Sign-in with GitHub.** This is the quickest way, because it needs no domain.
+
+- [ ] On GitHub, open Settings, Developer settings, OAuth Apps and make a new app
+  - Homepage: `https://kolkata-after-dark.vercel.app`
+  - Callback: `https://kolkata-after-dark.vercel.app/api/auth/callback/github`
+- [ ] In the project folder, run these one at a time. Each asks for the value. `ADMIN_EMAILS` is the email address on your GitHub account, and it opens `/admin`
+
 ```powershell
-pnpm exec wrangler secret put INTERNAL_SECRET
+npx vercel env add GITHUB_CLIENT_ID production
 ```
 
-- [ ] Note the Worker's address. It is your `EDGE_URL`
-
-**Website (Vercel)**
-
-- [ ] Import the GitHub repository and set the root directory to `apps/web`
-- [ ] Add these settings, explained in `.env.example`: `SITE_URL`, `EDGE_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `INTERNAL_SECRET`, `ADMIN_EMAILS`, `EMAIL_API_KEY`, `EMAIL_FROM`. Never add `KAD_LOCAL`
-- [ ] Deploy, then tell the Worker the website's address. Use this same command for every later Worker deployment, or it returns to localhost:
+```powershell
+npx vercel env add GITHUB_CLIENT_SECRET production
+```
 
 ```powershell
-pnpm exec wrangler deploy --var SITE_URL:https://your-site.example
+npx vercel env add ADMIN_EMAILS production
+```
+
+```powershell
+npx vercel --prod
 ```
 
 **Optional**
 
-- [ ] Google or GitHub sign-in. The return addresses are `/api/auth/callback/google` and `/api/auth/callback/github`
+- [ ] Sign-in by email: a Resend account with your own domain, then `EMAIL_API_KEY` and `EMAIL_FROM`. The email form appears by itself
+- [ ] Google sign-in: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The callback ends in `/api/auth/callback/google`
 - [ ] Search by meaning: `EMBEDDING_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`. The model must understand Bengali and return 1024 numbers
 - [ ] Error reports: `ERROR_WEBHOOK_URL`
 
-## 4. Checks after deployment
+## 4. Checks after that
 
-This project has not been deployed yet, so check each of these:
-
-- [ ] Sign in by email, leave a memory with a photo, and approve it in `/admin`
+- [ ] Sign in, leave a memory with a photo, and approve it in `/admin`
 - [ ] Keep a second browser open and see the lantern arrive
 - [ ] Hide the memory and check that it disappears
 - [ ] Share a memory in a chat and look at the picture, in both languages
 - [ ] Open the site on a mid-range Android phone. The target is 30 frames a second
 - [ ] Check the free limits again: see the table in `DECISIONS.md`
 - [ ] Turn on database backups in Neon
-- [ ] Put the live address in `README.md`
 
 ## 5. On GitHub
 

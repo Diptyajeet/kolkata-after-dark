@@ -14,7 +14,8 @@ export type Connection = { db: Db; close(): Promise<void> };
 export async function connect(o: { url?: string | null; dir?: string }): Promise<Connection> {
   if (o.url) {
     const { Pool } = await import("pg");
-    const pool = new Pool({ connectionString: o.url, max: Number(process.env.DATABASE_POOL ?? 5) });
+    // Today "require" already checks the certificate. Saying so in full stops a warning on every start.
+    const pool = new Pool({ connectionString: o.url.replace("sslmode=require", "sslmode=verify-full"), max: Number(process.env.DATABASE_POOL ?? 5) });
     return { db: drizzlePg(pool, { schema }) as unknown as Db, close: () => pool.end() };
   }
   const [{ PGlite }, { vector }, { pg_trgm }] = await Promise.all([import("@electric-sql/pglite"), import("@electric-sql/pglite-pgvector"), import("@electric-sql/pglite/contrib/pg_trgm")]);
