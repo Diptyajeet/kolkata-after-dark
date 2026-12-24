@@ -1,0 +1,30 @@
+{
+  "name": "kolkata-after-dark",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck --concurrency=2",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "~4.1.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
