@@ -63,7 +63,7 @@ export function disposeTree(root: Group) {
   root.removeFromParent();
 }
 
-const LOAD_AT = 240, DROP_AT = 300;
+const LOAD_AT = 300, DROP_AT = 350;
 /** Keeps only nearby districts in memory. */
 export class Streamer {
   readonly loaded = new Map<DistrictId, LoadedDistrict>();

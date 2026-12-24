@@ -28,7 +28,11 @@ export function Journey({ near }: { near: Near }) {
         if (!location.pathname.startsWith("/m/")) walk.scrollY = y;
       };
       ScrollTrigger.create({ trigger: root.current, start: 0, end: "max", onUpdate: () => { read(); city.camera({ type: "SCROLL" }); }, onRefresh: () => { at = centres(); read(); } });
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) stops.forEach((el) => gsap.fromTo(el.querySelector("[data-text]"), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: { trigger: el, start: "top 78%", end: "top 42%", scrub: true } }));
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) stops.forEach((el, i) => {
+        // The words arrive with the view, and are gone before they reach the header.
+        const text = el.querySelector("[data-text]"), line = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 45%", scrub: true } });
+        line.fromTo(text, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.21 }, 0); if (i < stops.length - 1) line.to(text, { autoAlpha: 0, duration: 0.1 }, 0.64); line.set({}, {}, 1);
+      });
       read();
     }, root);
     return () => ctx.revert();

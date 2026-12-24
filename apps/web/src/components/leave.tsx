@@ -46,7 +46,8 @@ export function Leave({ taken, signedIn, editing }: { taken: string[]; signedIn:
       if (!r.ok) throw new Error(body.error);
       const a = ANCHOR_BY_ID.get(input.anchorId)!, id = editing?.id ?? body.id!;
       city.set({ placing: null, own: { id, anchorId: a.id, x: a.x, y: a.y, z: a.z, title: input.title, kind: file?.kind ?? "text", sample: false }, arriving: new Set([...city.get().arriving, id]) });
-      city.camera({ type: "LEAVE" }); setDone(true); if (!editing) await clearDraft();
+      // Stay and watch it rise from the river and settle.
+      city.camera({ type: "VISIT", id }); setDone(true); if (!editing) await clearDraft();
     } catch (e) { const code = (e as Error).message; setError(!navigator.onLine ? "e_offline" : code === "taken" ? "e_taken" : code === "too_many" ? "e_too_many" : code === "blocked" ? "e_blocked" : "e_other"); if (code === "taken") { set("anchorId", null); setStep(0); } }
     finally { setBusy(false); }
   }

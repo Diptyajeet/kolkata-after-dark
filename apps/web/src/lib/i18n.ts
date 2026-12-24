@@ -1,7 +1,7 @@
 export type Lang = "en" | "bn";
 const en = {
   name: "Kolkata After Dark", tagline: "A night city lit by memories",
-  invite: "It has just stopped raining. Somebody has left a light on for you.", invite2: "Scroll, and walk home with us.",
+  invite: "It is raining, but only a little. Somebody has left a light on for you.", invite2: "Scroll, and walk home with us.",
   skip: "Skip to the ghat", skipContent: "Skip to content",
   ch_river_t: "The river, first", ch_river: "Every way into the city crosses water. Each light you pass is something a person remembered here.",
   ch_rise_t: "Two towers in the mist", ch_rise: "The bridge has no nuts or bolts showing and no opinion about who walks across it. It has carried mattresses, marigolds, arguments.",
@@ -46,7 +46,7 @@ const en = {
 export type Key = keyof typeof en;
 const bn: Record<Key, string> = {
   name: "রাতের কলকাতা", tagline: "স্মৃতির আলোয় জ্বলা শহর",
-  invite: "এইমাত্র বৃষ্টি থামল। কেউ একজন তোমার জন্য একটা আলো জ্বেলে রেখেছে।", invite2: "নিচে নামো, আমাদের সঙ্গে বাড়ি ফেরো।",
+  invite: "অল্প অল্প বৃষ্টি পড়ছে। কেউ তোমার জন্য একটা আলো জ্বেলে রেখেছে।", invite2: "নিচে নামো, আমাদের সঙ্গে বাড়ি ফেরো।",
   skip: "সোজা ঘাটে যাও", skipContent: "মূল লেখায় যাও",
   ch_river_t: "আগে নদী", ch_river: "এ শহরে ঢোকার সব পথই জল পেরিয়ে। যে আলোগুলোর পাশ দিয়ে যাচ্ছ, তার প্রতিটি কারও ফেলে যাওয়া স্মৃতি।",
   ch_rise_t: "কুয়াশায় দুই স্তম্ভ", ch_rise: "কে পার হচ্ছে তা নিয়ে সেতুর কোনো মতামত নেই। তোশক, গাঁদাফুল, ঝগড়া, সবই সে বয়েছে।",

@@ -42,7 +42,8 @@ export function roofs(p: Paper, x0: number, x1: number, z0: number, z1: number, 
     p.box(cx, GROUND - 0.4, cz, w, h, d, c, { cell: 20 }); p.box(cx, GROUND + h - 0.4, cz, w + 0.5, 0.35, d + 0.5, STONE_DARK, { cell: 20 });
     if (r() > 0.45) p.box(cx + w * 0.22, GROUND + h - 0.1, cz - d * 0.2, 1.7, 1.5, 1.7, INK, { cell: 20 });
     if (r() > 0.6) p.box(cx - w * 0.2, GROUND + h - 0.1, cz + d * 0.15, 3, 2.3, 2.6, c, { cell: 20 });
-    for (let k = 0; k < 5; k++) { if (r() > 0.62) continue; const side = Math.floor(r() * 4), u = (r() - 0.5) * 0.7, y = GROUND + 1.4 + Math.floor(r() * (h / 3.2)) * 3, g = { glow: 0.95, phase: 0.2 + r() * 0.9 }, col = WINDOW[k % 4]!;
+    if (r() > 0.55) { const y = GROUND + h + 0.1, side = r() > 0.5 ? 1 : -1; p.box(cx + side * w * 0.3, y, cz - d * 0.1, 0.09, 2.2, 0.09, INK); p.box(cx + side * w * 0.3, y + 2.15, cz - d * 0.1, 0.32, 0.26, 0.32, AMBER, { glow: 3 }); p.quad([cx + side * w * 0.3 - 1.7, y - 0.12, cz - d * 0.1 + 1.7], [cx + side * w * 0.3 + 1.7, y - 0.12, cz - d * 0.1 + 1.7], [cx + side * w * 0.3 + 1.7, y - 0.12, cz - d * 0.1 - 1.7], [cx + side * w * 0.3 - 1.7, y - 0.12, cz - d * 0.1 - 1.7], [0.5, 0.2, 0.06], { glow: 0.45 }); }
+    for (let k = 0; k < 9; k++) { if (r() > 0.66) continue; const side = Math.floor(r() * 4), u = (r() - 0.5) * 0.7, y = GROUND + 1.4 + Math.floor(r() * (h / 3.2)) * 3, g = { glow: 0.95, phase: 0.2 + r() * 0.9 }, col = WINDOW[k % 4]!;
       if (side < 2) p.box(cx + u * w, y, cz + (side ? 1 : -1) * (d / 2 + 0.03), 0.95, 1.5, 0.06, col, g); else p.box(cx + (side === 2 ? 1 : -1) * (w / 2 + 0.03), y, cz + u * d, 0.06, 1.5, 0.95, col, g); }
   }
 }

@@ -45,7 +45,7 @@ function make(): Anchor[] {
   // Howrah: the ghat falls from x = 54 (y = 5.2) to the water at x = 40.
   add("howrah", "string", 48, (i) => { const u = (i % 8) / 8 + 0.06; const bay = Math.floor(i / 8); return [55.4, 9.3 - Math.sin(u * Math.PI) * 1.25, 14 - (bay + u) * 14]; });
   add("howrah", "steps", 60, (i) => { const s = i % 6; return [41.6 + s * 2.1, 0.95 + s * 0.8, 6 - Math.floor(i / 6) * 8.4 + jitter(i) * 5]; });
-  add("howrah", "tea", 12, (i) => [59.2 + (i % 2) * 3.6, 8.15, -13 - Math.floor(i / 2) * 1.15]);
+  add("howrah", "tea", 12, (i) => [59 + (i % 2) * 1.4, 7.72, -13 - Math.floor(i / 2) * 1.15 - (i % 2) * 0.5]);
   add("howrah", "chhatri", 12, (i) => { const a = (i / 12) * Math.PI * 2; return [48 + Math.cos(a) * 3.3, 7.7, -45 + Math.sin(a) * 3.3]; });
   add("howrah", "boats", 18, (i) => { const b = Math.floor(i / 3); return [34 - (b % 3) * 7.5, 2.1 + (i % 3) * 0.35, -8 - b * 13 + (i % 3) * 1.6]; });
   add("howrah", "bridge", 64, (i) => [-86 + i * 1.95, 13.4, -143.2]);
