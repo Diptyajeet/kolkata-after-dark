@@ -1,5 +1,5 @@
 import { Vector3 } from "three/webgpu";
-import type { CameraEvent, CameraState } from "@kad/shared";
+import type { CameraEvent, CameraState, DistrictId } from "@kad/shared";
 import { lens, newPose, poseAt, STOPS, type Pose } from "./path";
 
 /** Where to stand when visiting a lantern, by kind of place: a direction away from it that is clear of walls. */
@@ -7,6 +7,9 @@ const VIEW: Record<string, [number, number]> = {
   string: [-0.75, 0.66], steps: [-0.35, 0.94], tea: [-0.96, 0.28], chhatri: [-0.8, 0.6], boats: [0.55, 0.83], bridge: [0.1, 1], river: [0.5, 0.87],
   stalls: [0.35, 0], wires: [-0.8, 0.6], balconies: [0.4, 0], tram: [0.5, 0.87], workshops: [0, 0.4], lane: [0.25, 0.97], pandal: [0.15, 0.99], courtyard: [0.3, 0.95],
 };
+/** Where to stand to see many lanterns of one district at once. */
+const OVERLOOK: Record<DistrictId, [number, number, number]> = { howrah: [2, 17, 14], "college-street": [262, 15, 41], kumartuli: [300, 17, -170] };
+export type Group = { x: number; y: number; z: number; district: DistrictId };
 export type Lookup = (id: string) => { x: number; y: number; z: number; spot: string; inward: number } | undefined;
 
 const MOVE_SECONDS = 1.9;
@@ -21,8 +24,9 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 export class Director {
   readonly pose = newPose();
   readonly roam = { p: new Vector3(), yaw: 0, pitch: 0 };
-  private from = newPose(); private dest = newPose(); private k = 1; private state: CameraState = { mode: "path" }; private started = false; private smooth = 0;
-  constructor(private readonly find: Lookup, private readonly send: (e: CameraEvent) => void, public reduced: boolean) {}
+  /** Where the camera is going. The city starts to load there before it arrives. */
+  readonly dest = newPose(); private from = newPose(); private k = 1; private state: CameraState = { mode: "path" }; private started = false; private smooth = 0;
+  constructor(private readonly find: Lookup, private readonly send: (e: CameraEvent) => void, public reduced: boolean, private readonly group: () => Group | undefined = () => undefined) {}
 
   set(next: CameraState) {
     const same = next.mode === this.state.mode && JSON.stringify(next) === JSON.stringify(this.state);
@@ -48,6 +52,12 @@ export class Director {
     out.position.copy(p); out.target.set(p.x + Math.sin(yaw) * c * 20, p.y + Math.sin(pitch) * 20, p.z + Math.cos(yaw) * c * 20); out.fov = lens(48, aspect);
   }
   private visitPose(id: string, out: Pose, aspect: number): boolean {
+    if (id === "group") {
+      const g = this.group(); if (!g) { this.home("path", out, aspect); return true; }
+      const wide = aspect > 1.05, at = OVERLOOK[g.district], dx = g.x - at[0], dz = g.z - at[2], d = Math.hypot(dx, dz) || 1;
+      // Aim past the group, so it sits in the part of the picture that the text leaves free.
+      out.position.set(...at); out.target.set(g.x + (wide ? (-dz / d) * d * 0.2 : 0), g.y - (wide ? 0 : d * 0.22), g.z + (wide ? (dx / d) * d * 0.2 : 0)); out.fov = lens(50, aspect); return true;
+    }
     const l = this.find(id); if (!l) return false;
     let [vx, vz] = VIEW[l.spot] ?? [0, 1];
     if (l.spot === "stalls" || l.spot === "balconies") vz = l.inward; else if (l.spot === "workshops") { vx = l.inward; vz = 0.45; }

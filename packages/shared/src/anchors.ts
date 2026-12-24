@@ -48,7 +48,7 @@ function make(): Anchor[] {
   add("howrah", "tea", 12, (i) => [59.2 + (i % 2) * 3.6, 8.15, -13 - Math.floor(i / 2) * 1.15]);
   add("howrah", "chhatri", 12, (i) => { const a = (i / 12) * Math.PI * 2; return [48 + Math.cos(a) * 3.3, 7.7, -45 + Math.sin(a) * 3.3]; });
   add("howrah", "boats", 18, (i) => { const b = Math.floor(i / 3); return [34 - (b % 3) * 7.5, 2.1 + (i % 3) * 0.35, -8 - b * 13 + (i % 3) * 1.6]; });
-  add("howrah", "bridge", 64, (i) => [-86 + i * 1.95, 13.4, -144.6]);
+  add("howrah", "bridge", 64, (i) => [-86 + i * 1.95, 13.4, -143.2]);
   add("howrah", "river", 140, (i) => { const r = Math.floor(i / 10); return [30 - (i % 10) * 10.5 + jitter(i) * 7, 0.55, -12 - r * 8.6 + jitter(i + 500) * 6]; });
   // College Street: the road runs along x, 14 wide, with stalls on both sides.
   add("college-street", "stalls", 80, (i) => { const side = i % 2 ? 1 : -1; return [-56 + Math.floor(i / 2) * 2.85, GROUND + 2.75, side * 7.6]; });

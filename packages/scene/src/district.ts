@@ -1,8 +1,7 @@
-import type { BufferGeometry } from "three/webgpu";
 import type { DistrictId } from "@kad/shared";
-import type { Lamp } from "./paper";
+import type { Baked, Lamp } from "./paper";
 
-export type Part = { geometry: BufferGeometry; kind: "paper" | "wet"; mirror?: boolean };
+export type Part = { geometry: Baked; kind: "paper" | "wet"; mirror?: boolean };
 export type District = {
   id: DistrictId;
   lamps: Lamp[];

@@ -1,6 +1,6 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { adjustTier, ANCHOR_BY_ID, sampleDay, TIERS, wrapHour, type Anchor, type CameraEvent, type CameraState, type DayState, type Lantern, type Tier } from "@kad/shared";
+import { adjustTier, ANCHOR_BY_ID, sampleDay, TIERS, wrapHour, type Anchor, type CameraEvent, type CameraState, type DayState, type DistrictId, type Lantern, type Tier } from "@kad/shared";
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { ACESFilmicToneMapping, Group, PerspectiveCamera, Raycaster, RenderPipeline, Vector2, Vector3, WebGPURenderer, type Mesh } from "three/webgpu";
 import { pass } from "three/tsl";
@@ -33,14 +33,20 @@ function Scene(props: CityProps) {
   useLayoutEffect(() => { p.current = props; });
 
   const kit = useMemo(() => {
-    const root = new Group(), streamer = new Streamer(tier, (d) => root.add(d.group));
+    const root = new Group(), streamer = new Streamer(tier, (d) => root.add(d.group), () => invalidate());
     const field = new LanternField(TIERS[tier].nearLanterns, 6200, () => streamer.lamps), free = new LanternField(160, 400, () => []);
     const director = new Director((id) => {
       const l = field.get(id) ?? free.get(id), a = ANCHOR_BY_ID.get(l && "anchorId" in l ? String(l.anchorId) : id);
       return l && a ? { x: l.x, y: l.y, z: l.z, spot: a.spot, inward: a.spot === "workshops" ? -Math.sign(l.x - 300) : -Math.sign(l.z - 40) } : undefined;
-    }, (e) => p.current.onCamera(e), false);
+    }, (e) => p.current.onCamera(e), false, () => {
+      // The district that holds most of the lit lanterns, and the middle of those lanterns.
+      const by = new Map<DistrictId, Lantern[]>(), lit = p.current.emphasis; if (!lit) return undefined;
+      for (const l of p.current.lanterns) if (lit.has(l.id)) { const id = ANCHOR_BY_ID.get(l.anchorId)!.district; by.set(id, [...(by.get(id) ?? []), l]); }
+      const best = [...by].sort((a, b) => b[1].length - a[1].length)[0]; if (!best) return undefined;
+      const [district, ls] = best, mean = (k: "x" | "y" | "z") => ls.reduce((s, l) => s + l[k], 0) / ls.length; return { district, x: mean("x"), y: mean("y"), z: mean("z") };
+    });
     return { root, streamer, field, free, director, air: buildAir(tier), boats: new Boats(), thread: new Group(), hour: NaN, fresh: false };
-  }, [tier]);
+  }, [tier, invalidate]);
 
   useEffect(() => {
     kit.root.add(kit.air.group, kit.field.group, kit.free.group, kit.boats.mesh, kit.thread); scene.add(kit.root);
@@ -125,7 +131,7 @@ function Scene(props: CityProps) {
     const pose = kit.director.pose; cam.position.copy(pose.position); cam.lookAt(pose.target);
     if (Math.abs(cam.fov - pose.fov) > 0.001 || cam.aspect !== size.width / size.height) { cam.fov = pose.fov; cam.aspect = size.width / size.height; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld(); kit.air.sky.position.copy(cam.position);
-    if (kit.streamer.update(cam.position.x, cam.position.z, dt) || !kit.streamer.loaded.size) moving = true;
+    if (kit.streamer.update(cam.position.x, cam.position.z, dt, kit.director.dest.position) || !kit.streamer.loaded.size) moving = true;
     if (kit.field.update(cam.position.x, cam.position.y, cam.position.z, dt)) moving = true;
     if (kit.free.update(cam.position.x, cam.position.y, cam.position.z, dt)) moving = true;
     tmp.ahead.copy(pose.target).sub(pose.position).normalize();
@@ -141,6 +147,7 @@ function Scene(props: CityProps) {
     now.onFrame?.({ x: cam.position.x, y: cam.position.y, z: cam.position.z, fx: tmp.ahead.x, fz: tmp.ahead.z, day });
     if (window.__kadMeasure) { const r = three.gl as unknown as WebGPURenderer; window.__kad = { drawCalls: r.info.render.drawCalls, triangles: r.info.render.triangles, geometries: r.info.memory.geometries, textures: r.info.memory.textures, backend: (r as unknown as { backend: { isWebGPUBackend?: boolean } }).backend.isWebGPUBackend ? "WebGPU" : "WebGL 2", districts: kit.streamer.loaded.size }; }
     const s = stats.current;
+    if (s.frames < 3 && !(kit.streamer.has(cam.position.x, cam.position.z) && kit.streamer.has(kit.director.dest.position.x, kit.director.dest.position.z))) { if (now.reduced) invalidate(); return; }
     if (++s.frames === 3) now.onReady();
     if (now.reduced) { if (moving || s.frames < 6) invalidate(); return; }
     // The first second includes shader work, so it is not measured.

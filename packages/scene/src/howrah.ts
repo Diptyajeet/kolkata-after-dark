@@ -1,11 +1,8 @@
 import { GROUND } from "@kad/shared";
 import { AMBER, FESTIVE, Paper, rgb, rng, WARM, type Lamp, type V3 } from "./paper";
 import type { District } from "./district";
-
-const STEEL = rgb("#8fa19d"), STEEL_DARK = rgb("#5d6f6e"), STONE = rgb("#8c8d7c"), STONE_DARK = rgb("#65695d"), WOOD = rgb("#6b4a30"), WOOD_DARK = rgb("#3a291d");
-const PLASTER: V3[] = [rgb("#b28a52"), rgb("#9d5a45"), rgb("#7f9186"), rgb("#b7a98a"), rgb("#6d8a8c"), rgb("#a87362")];
-const LEAF = rgb("#33503f"), INK = rgb("#1c2424"), CLOTH = rgb("#b43a28"), BONE = rgb("#d6c8a5");
-export const WINDOW: V3[] = [rgb("#ffb35c"), rgb("#ffc987"), rgb("#ff9444"), rgb("#ffd9a0")];
+import { BONE, CLOTH, figure, INK, PLASTER, STEEL, STEEL_DARK, STONE, STONE_DARK, tree, WINDOW, WOOD, WOOD_DARK } from "./kit";
+type Rest<F> = F extends (p: Paper, ...a: infer A) => void ? A : never;
 
 /** Height of the top chord. Two towers, long arms, and a shallow middle, as on the real bridge. */
 const TOWER_L = -80, TOWER_R = 30, Z = -150, DECK = 12, TOP = 47;
@@ -178,27 +175,9 @@ function ghat(p: Paper, wet: Paper, lamps: Lamp[]) {
   let z = 30;
   for (let i = 0; z > -132; i++) { const w = 9 + r() * 7; facade(p, 86 + r() * 2, z - w / 2, w, 2 + Math.floor(r() * 3), PLASTER[i % PLASTER.length]!, r); z -= w + (r() > 0.75 ? 2.5 : 0.3); }
   // Peepal tree, cut-paper leaves
-  for (const [tx, tz, s] of [[70, -34, 1], [73, -88, 1.25], [69, 22, 1.1]] as const) {
-    p.at(tx, GROUND, tz);
-    p.lathe(0, 0, 0, [[1.5 * s, 0], [0.8 * s, 1.2], [0.62 * s, 4.5 * s]], 7, WOOD_DARK, { cell: 1.5 });
-    p.lathe(0, 0, 0, [[2.9, 0], [2.9, 0.7], [0.1, 0.72]], 8, STONE);
-    for (let b = 0; b < 7; b++) { const a = b * 0.9, e: V3 = [Math.cos(a) * 4.4 * s, (6.5 + (b % 3)) * s, Math.sin(a) * 4.4 * s]; p.strut([0, 4 * s, 0], e, 0.3, WOOD_DARK); }
-    for (let k = 0; k < 230; k++) {
-      const a = r() * 6.28, q = Math.pow(r(), 0.6) * 6.4 * s, y = (6.2 + r() * 4.8 * (1 - q / (9 * s))) * s, w = 0.8 + r() * 1.1, x0 = Math.cos(a) * q, z0 = Math.sin(a) * q, t = r() * 6.28, dx = Math.cos(t) * w, dz = Math.sin(t) * w;
-      const c: V3 = [LEAF[0] * (0.7 + r() * 0.7), LEAF[1] * (0.7 + r() * 0.7), LEAF[2]];
-      p.quad([x0 - dx, y - w * 0.4, z0 - dz], [x0 + dx, y - w * 0.5, z0 + dz], [x0 + dx * 0.4, y + w * 0.7, z0 + dz * 0.4], [x0 - dx * 0.7, y + w * 0.5, z0 - dz * 0.7], c);
-      p.quad([x0 - dx * 0.7, y + w * 0.5, z0 - dz * 0.7], [x0 + dx * 0.4, y + w * 0.7, z0 + dz * 0.4], [x0 + dx, y - w * 0.5, z0 + dz], [x0 - dx, y - w * 0.4, z0 - dz], c);
-    }
-  }
+  tree(p, 70, -34, 1, r); tree(p, 73, -88, 1.25, r); tree(p, 69, 22, 1.1, r);
   // People waiting: simple paper figures, faces left blank on purpose
-  const person = (x: number, y: number, pz: number, turn: number, c: V3, sit = false, umbrella = false) => {
-    p.at(x, y, pz, turn);
-    const h = sit ? 0.55 : 1.05;
-    p.lathe(0, 0, 0, sit ? [[0.42, 0], [0.4, 0.35], [0.24, 0.55]] : [[0.3, 0], [0.24, 0.6], [0.23, 1.05]], 7, c);
-    p.lathe(0, h - 0.05, 0, [[0.24, 0], [0.27, 0.35], [0.1, 0.56], [0.08, 0.62]], 7, [c[0] * 1.2, c[1] * 1.2, c[2] * 1.2]);
-    p.lathe(0, h + 0.55, 0, [[0.05, 0], [0.13, 0.08], [0.14, 0.2], [0.04, 0.31]], 7, rgb("#4a3226"));
-    if (umbrella) { p.strut([0.2, h + 0.1, 0.1], [0.2, h + 1.15, 0.1], 0.035, INK); p.lathe(0.2, h + 0.85, 0.1, [[0.85, 0], [0.5, 0.2], [0.02, 0.32]], 8, INK); p.lathe(0.2, h + 0.85, 0.1, [[0.02, 0.3], [0.85, 0]], 8, rgb("#2d3a3a")); }
-  };
+  const person = (...a: Rest<typeof figure>) => figure(p, ...a);
   person(56.9, GROUND, -12.2, 0, rgb("#d9d2bd")); person(56.5, GROUND + 0.5, -18.9, 0, rgb("#a04a36"), true); person(62.6, GROUND, -17, 0, rgb("#c7bfa4"));
   person(47.6, 2.4, -12.6, 0, rgb("#bfae86"), true); person(47.9, 2.4, -14.2, 0, rgb("#8d3a4a"), true); person(52.6, GROUND - 0.8, -29, 0, rgb("#c9b99a"), false, true); person(57.4, GROUND, -40, 0, rgb("#56777a"), false, true);
 }

@@ -9,4 +9,9 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "pavilion", still: "pavilion", title: "ch_pavilion_t", text: "ch_pavilion", spots: ["chhatri"], side: "left" },
   { id: "boats", still: "boats", title: "ch_boats_t", text: "ch_boats", spots: ["boats"], side: "right" },
   { id: "under", still: "under", title: "ch_under_t", text: "ch_under", spots: ["bridge", "string"], side: "left" },
+  { id: "college", still: "college", title: "ch_college_t", text: "ch_college", spots: ["stalls", "balconies"], side: "left" },
+  { id: "tram", still: "tram", title: "ch_tram_t", text: "ch_tram", spots: ["tram", "wires"], side: "right" },
+  { id: "lane", still: "lane", title: "ch_lane_t", text: "ch_lane", spots: ["workshops", "lane"], side: "right" },
+  { id: "pandal", still: "pandal", title: "ch_pandal_t", text: "ch_pandal", spots: ["pandal", "courtyard"], side: "left" },
+  { id: "dawn", still: "dawn", title: "ch_dawn_t", text: "ch_dawn", spots: [], side: "left" },
 ];

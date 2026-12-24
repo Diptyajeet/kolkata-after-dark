@@ -104,7 +104,7 @@ export class LanternField {
     const far: Item[] = [];
     for (const { i, d } of ranked) {
       if (d > GROUPED * GROUPED && i.bright === 1 && i.rise >= 1) { far.push(i); continue; }
-      const p = this.place(i); halo(p[0], p[1] - 0.52, p[2], 3.3, i.phase, 0.62 * i.bright, i.tint);
+      const p = this.place(i); { const chosen = Math.max(0, i.bright - 1) * 2; halo(p[0], p[1] - 0.52, p[2], 3.3 + chosen * (4 + Math.sqrt(d) * 0.09), i.phase, 0.62 * i.bright + chosen * 2, i.tint); }
     }
     for (const c of cluster(far, 7)) halo(c.x, c.y - 0.5, c.z, 3 + Math.min(4, c.count * 0.35), (c.x * 0.13) % 1, Math.min(1.8, 0.5 + c.count * 0.16), TINTS[0]!);
     for (const l of this.lamps()) halo(l.p[0], l.p[1], l.p[2], 2.2 + l.radius * 0.75, 0.31, 0.32 * Math.min(1.6, l.power), l.color);

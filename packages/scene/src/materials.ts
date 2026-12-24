@@ -1,6 +1,6 @@
 import { AdditiveBlending, BackSide, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
 import {
-  abs, attribute, cameraPosition, cameraWorldMatrix, clamp, dot, exp, float, floor, Fn, fract, If, instancedBufferAttribute, length, Loop, max, mix, mod,
+  abs, attribute, cameraPosition, cameraWorldMatrix, clamp, dot, exp, float, floor, Fn, fract, If, instancedBufferAttribute, length, Loop, max, min, mix, mod,
   mx_noise_float, normalize, positionGeometry, positionLocal, positionWorld, pow, reflect, reflector, sin, smoothstep, step, uv, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import type { InstancedBufferAttribute } from "three/webgpu";
@@ -181,7 +181,9 @@ export function haloMaterial(pos: InstancedBufferAttribute, data: InstancedBuffe
   // Far lights keep a minimum size on screen, so they become points instead of vanishing.
   const dist = length(at.sub(cameraPosition));
   const size = max(d.x, dist.mul(0.006));
-  m.positionNode = at.add(right.mul(positionGeometry.x).mul(size)).add(up.mul(positionGeometry.y).mul(size));
+  // Drawn a little nearer than it is, so a railing beside a lantern does not cut its glow in half.
+  const toward = cameraPosition.sub(at).div(max(dist, 0.01)).mul(min(dist.mul(0.1), 1.6));
+  m.positionNode = at.add(toward).add(right.mul(positionGeometry.x).mul(size)).add(up.mul(positionGeometry.y).mul(size));
   const r = length((uv() as N).sub(0.5)).mul(2);
   const glow = pow(clamp(float(1).sub(r), 0, 1), 2.6).mul(0.5).add(pow(clamp(float(1).sub(r.mul(3.2)), 0, 1), 2).mul(0.5));
   const fade = varying(exp(dist.mul(world.mist).mul(-0.0045)).mul(flicker(d.y)).mul(d.z).mul(smoothstep(0.5, 16, dist).mul(0.8).add(0.2)));

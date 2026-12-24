@@ -1,10 +1,12 @@
-import { BufferAttribute, BufferGeometry, Color } from "three/webgpu";
-
+/* No Three.js here: this file also runs in a Web Worker, which should stay small. */
 export type V3 = [number, number, number];
 export type Lamp = { p: V3; color: V3; power: number; radius: number };
 type Opts = { cell?: number; glow?: number; phase?: number; shade?: number };
 
-export const rgb = (hex: string): V3 => { const c = new Color(hex); return [c.r, c.g, c.b]; };
+/** Plain arrays, ready to be handed from the worker to the page without copying. */
+export type Baked = { position: Float32Array; normal: Float32Array; albedo: Float32Array; baked: Float32Array; glow: Float32Array; index: Uint32Array | Uint16Array };
+const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+export const rgb = (hex: string): V3 => { const n = parseInt(hex.slice(1), 16); return [linear((n >> 16) / 255), linear(((n >> 8) & 255) / 255), linear((n & 255) / 255)]; };
 export const AMBER = rgb("#ff9a3c");
 export const WARM = rgb("#ffb765");
 export const FESTIVE = rgb("#ff3b22");
@@ -108,7 +110,7 @@ export class Paper {
 
   get vertexCount() { return this.pos.length / 3; }
 
-  build(lamps: readonly Lamp[] = []): BufferGeometry {
+  build(lamps: readonly Lamp[] = []): Baked {
     const n = this.vertexCount, light = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const x = this.pos[i * 3]!, y = this.pos[i * 3 + 1]!, z = this.pos[i * 3 + 2]!;
@@ -123,13 +125,6 @@ export class Paper {
         light[i * 3]! += l.color[0] * e; light[i * 3 + 1]! += l.color[1] * e; light[i * 3 + 2]! += l.color[2] * e;
       }
     }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(new Float32Array(this.pos), 3));
-    g.setAttribute("normal", new BufferAttribute(new Float32Array(this.nor), 3));
-    g.setAttribute("albedo", new BufferAttribute(new Float32Array(this.col), 3));
-    g.setAttribute("baked", new BufferAttribute(light, 3));
-    g.setAttribute("glow", new BufferAttribute(new Float32Array(this.glow), 2));
-    g.setIndex(n > 65535 ? new BufferAttribute(new Uint32Array(this.idx), 1) : new BufferAttribute(new Uint16Array(this.idx), 1));
-    return g;
+    return { position: new Float32Array(this.pos), normal: new Float32Array(this.nor), albedo: new Float32Array(this.col), baked: light, glow: new Float32Array(this.glow), index: n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx) };
   }
 }
