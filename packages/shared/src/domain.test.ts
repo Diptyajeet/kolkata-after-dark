@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { adjustTier, applyEvent, cameraReducer, canMove, cluster, emptyCity, fuse, initialCamera, journeyHour, kolkataHour, median, PointTree, sampleDay, signBody, signToken, sniff, STATUSES, tokenize, verifyBody, verifyToken, visibleLanterns, type CameraEvent, type CityEvent } from "./index";
 
-const lantern = (id: string, n: number) => ({ id, anchorId: `a${n}`, x: n, y: 1, z: 0, kind: "text" as const, sample: false });
+const lantern = (id: string, n: number) => ({ id, anchorId: `a${n}`, x: n, y: 1, z: 0, title: id, kind: "text" as const, sample: false });
 
 describe("city events", () => {
   const events = fc.array(fc.record({ id: fc.constantFrom("a", "b", "c", "d"), lit: fc.boolean() }), { minLength: 1, maxLength: 25 })

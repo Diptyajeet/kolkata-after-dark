@@ -5,6 +5,7 @@ export const lanternSchema = z.object({
   id: z.string().min(1).max(40),
   anchorId: z.string().min(1).max(40),
   x: z.number(), y: z.number(), z: z.number(),
+  title: z.string().max(80),
   kind: z.enum(["text", "photo", "sound"]),
   sample: z.boolean(),
 });

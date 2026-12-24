@@ -13,7 +13,6 @@
   "dependencies": {
     "@kad/shared": "workspace:*",
     "@react-three/fiber": "^9.8.2",
-    "gsap": "^3.15.1",
     "react": "~19.3.0",
     "react-dom": "~19.3.0",
     "three": "0.188.0"
