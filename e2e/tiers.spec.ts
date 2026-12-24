@@ -22,3 +22,10 @@ test("when the connection drops, the words already open can still be read", asyn
   const { page, context, errors } = await visitor(browser); await page.goto("/m/sample-string-6"); const h = page.getByRole("heading").first(), title = await h.innerText();
   await context.setOffline(true); await expect(page.locator("body")).not.toHaveAttribute("data-live", /./); await expect(h).toHaveText(title); await context.setOffline(false); expect(errors).toEqual([]);
 });
+test("a connection that never finishes closing is let go, and a new one is made", async ({ browser }) => {
+  const { page, context } = await visitor(browser);
+  // Closing needs an answer from the server. With the network gone, the browser may never report the end.
+  await page.addInitScript(() => { WebSocket.prototype.close = () => {}; });
+  await page.goto("/m/sample-string-6"); const body = page.locator("body"); await expect(body).toHaveAttribute("data-live", "howrah");
+  await context.setOffline(true); await expect(body).not.toHaveAttribute("data-live", /./); await context.setOffline(false); await expect(body).toHaveAttribute("data-live", "howrah");
+});

@@ -10,6 +10,7 @@ const nearest = () => (Object.keys(CENTRE) as DistrictId[]).reduce((a, b) => (Ma
 export function goLive(): () => void {
   let ws: WebSocket | null = null, at: DistrictId | null = null, tries = 0, stopped = false, retry: ReturnType<typeof setTimeout> | undefined, you = "", sent = { x: 9, z: 9 }, caughtUp = false;
   const again = () => { if (stopped) return; clearTimeout(retry); const wait = Math.min(30_000, 800 * 2 ** tries++) * (0.6 + Math.random() * 0.8); retry = setTimeout(open, wait); };
+  const down = () => { ws = null; live.current.boats = []; delete document.body.dataset.live; city.set({ visitors: 0 }); };
   async function reload(id: DistrictId) { const r = await fetch(`/api/city/${id}`); if (!r.ok) throw new Error("no city"); const d = (await r.json()) as { seq: number; lanterns: Lantern[] }; city.load(id, d.seq, d.lanterns); }
   async function open() {
     if (stopped || !navigator.onLine) return;
@@ -26,7 +27,7 @@ export function goLive(): () => void {
         else if (m.type === "reload") void reload(id).catch(() => s.close());
         else { live.current.boats = id === "howrah" ? m.boats.filter(([b]) => b !== you) : []; if (city.get().visitors !== m.count) city.set({ visitors: m.count }); }
       };
-      s.onclose = () => { if (ws !== s) return; ws = null; live.current.boats = []; delete document.body.dataset.live; city.set({ visitors: 0 }); again(); };
+      s.onclose = () => { if (ws !== s) return; down(); again(); };
     } catch { again(); }
   }
   const beat = setInterval(() => {
@@ -37,7 +38,9 @@ export function goLive(): () => void {
     if (Math.hypot(x - sent.x, z - sent.z) > 0.015) { sent = { x, z }; ws.send(JSON.stringify({ type: "boat", x: +x.toFixed(3), z: +z.toFixed(3) })); }
   }, 600);
   const ping = setInterval(() => { if (ws?.readyState === WebSocket.OPEN) ws.send("ping"); }, 25_000);
-  const online = () => { tries = 0; clearTimeout(retry); if (!ws) void open(); }, offline = () => ws?.close();
+  const online = () => { tries = 0; clearTimeout(retry); if (!ws) void open(); };
+  // Closing waits for an answer from the server, and none can come now. So let go at once.
+  const offline = () => { const s = ws; if (!s) return; down(); s.close(); };
   addEventListener("online", online); addEventListener("offline", offline); void open();
   return () => { stopped = true; clearInterval(beat); clearInterval(ping); clearTimeout(retry); removeEventListener("online", online); removeEventListener("offline", offline); const s = ws; ws = null; s?.close(1000); delete document.body.dataset.live; live.current.boats = []; };
 }
