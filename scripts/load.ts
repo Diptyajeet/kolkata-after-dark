@@ -1,6 +1,6 @@
 /**
  * Holds many live connections against its own copy of the Worker, and measures how fast an event reaches everyone.
- * pnpm load   (CONNECTIONS=200, SECONDS=20). With READ_URL it also measures the main read endpoint of a running site.
+ * pnpm load   (CONNECTIONS=200, SECONDS=20). With READ_URL=http://localhost:3000 it also measures the main read endpoint of a running site.
  */
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -33,6 +33,6 @@ try {
   const took = (performance.now() - start) / 1000; clearInterval(boats); ending = true; for (const w of all) w.close();
   console.log(`opened ${opened.length}/${N}, lost ${closed}, the room counted ${count}\nconnect: p50 ${pct(opened, 0.5)} ms, p95 ${pct(opened, 0.95)} ms\nevents: ${delays.length}/${events * N} delivered, p50 ${pct(delays, 0.5)} ms, p95 ${pct(delays, 0.95)} ms, max ${pct(delays, 1)} ms\ntraffic: ${(messages / took).toFixed(0)} messages/s, ${(bytes / took / N / 1024).toFixed(2)} KB/s for each visitor`);
   if (closed || delays.length !== events * N) process.exitCode = 1;
-  if (process.env.READ_URL) { const times: number[] = []; let bad = 0; const t = performance.now(); await Promise.all(Array.from({ length: 20 }, async () => { while (performance.now() - t < 10_000) { const s = performance.now(), r = await fetch(`${process.env.READ_URL}/api/city/howrah`); await r.arrayBuffer(); if (r.ok) times.push(performance.now() - s); else bad++; } })); console.log(`GET /api/city/howrah, 20 at a time: ${(times.length / 10).toFixed(0)} a second, p50 ${pct(times, 0.5)} ms, p95 ${pct(times, 0.95)} ms, ${bad} refused`); }
+  if (process.env.READ_URL) { const times: number[] = []; let bad = 0; const t = performance.now(); await Promise.all(Array.from({ length: 20 }, async () => { while (performance.now() - t < 10_000) { const s = performance.now(), /* Each request plays a different visitor, because the limit is per visitor. A host such as Vercel overwrites this header. */ r = await fetch(`${process.env.READ_URL}/api/city/howrah`, { headers: { "x-real-ip": `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` } }); await r.arrayBuffer(); if (r.ok) times.push(performance.now() - s); else bad++; } })); console.log(`GET /api/city/howrah, 20 at a time: ${(times.length / 10).toFixed(0)} a second, p50 ${pct(times, 0.5)} ms, p95 ${pct(times, 0.95)} ms, ${bad} refused`); }
 } finally { child.kill(); await new Promise((r) => setTimeout(r, 1500)); try { rmSync(state, { recursive: true, force: true }); } catch { /* Windows may still hold a file. It is in the temp folder. */ } }
 process.exit();

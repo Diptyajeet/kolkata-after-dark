@@ -15,3 +15,5 @@ next-env.d.ts
 !.dev.vars.example
 .claude/settings.local.json
 docs/visual-log/_wip/
+# Written by Next.js on each build
+apps/web/AGENTS.md

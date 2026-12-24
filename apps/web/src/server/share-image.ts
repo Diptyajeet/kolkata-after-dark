@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { ANCHOR_BY_ID, type DistrictId } from "@kad/shared";
 import { CHAPTERS } from "@/lib/chapters";
-const W = 1200, H = 630, NIGHT = "#04110f", file = (...p: string[]) => path.join(process.cwd(), ...p), safe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const W = 1200, H = 630, NIGHT = "#04110f", file = (...p: string[]) => path.join(/* turbopackIgnore: true */ process.cwd(), ...p), safe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FALLBACK: Record<DistrictId, string> = { howrah: "ghat", "college-street": "college", kumartuli: "pandal" };
 /** Text is set by Pango, which joins Bengali letters correctly. */
 async function words(text: string, size: number, color: string, width: number, height: number) {

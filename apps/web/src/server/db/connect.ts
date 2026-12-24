@@ -25,8 +25,8 @@ export async function connect(o: { url?: string | null; dir?: string }): Promise
 
 export async function migrate(db: Db, folder = path.join(process.cwd(), "src/server/db/migrations")) {
   await db.execute(sql`CREATE TABLE IF NOT EXISTS migration (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
-  for (const name of (await readdir(folder)).filter((f) => f.endsWith(".sql")).sort()) {
-    const text = await readFile(path.join(folder, name), "utf8");
+  for (const name of (await readdir(/* turbopackIgnore: true */ folder)).filter((f) => f.endsWith(".sql")).sort()) {
+    const text = await readFile(/* turbopackIgnore: true */ path.join(/* turbopackIgnore: true */ folder, name), "utf8");
     await db.transaction(async (tx) => {
       await tx.execute(sql`LOCK TABLE migration IN EXCLUSIVE MODE`);
       const done = await tx.select({ one: sql`1` }).from(sql`migration`).where(sql`name = ${name}`);
