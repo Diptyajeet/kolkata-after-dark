@@ -21,11 +21,11 @@ Each entry gives the choice, what was turned down, and why.
 | Lamp light stored in corners | Real-time lights | Hundreds of lamps cost nothing at run time |
 | Streaks calculated from lamp positions | Stretched sprites, screen-space reflections | They stay correct as the camera moves, and need no extra pass |
 | Upside-down copy of the bridge at Medium and Low | A mirror for everyone | A mirror draws the scene twice |
-| Low uses the copy and river streaks | A baked reflection texture, as the brief suggested | It looked better and still held 60 frames a second |
+| Low uses the copy and river streaks | A baked reflection texture, as the brief suggested | It needed no extra file and still held 60 frames a second on the laptop |
 | No KTX2 or Meshopt | Compressed files | There are no texture or model files to compress |
 | Districts built in a Web Worker | Building on the page | The page would freeze while a district is made |
 | Choosing lanterns with a tree of points | An ID colour pass | No reading back from the graphics card |
-| Paper lantern of fixed anchors | Free placement | Two lanterns can never overlap, and the database can enforce it |
+| Lanterns hang at fixed anchors | Free placement | Two lanterns can never overlap, and the database can enforce it |
 | The hour follows the walk | Always real time | A visitor at noon still gets the night. "Kolkata now" is a choice in the menu |
 | Direct links open at night | Dusk, where the walk starts | A lantern looks best in the dark |
 | Ten seconds for the graphics chip to answer, then still pictures | Waiting | A busy chip can leave the request without an answer. This happened in tests |
