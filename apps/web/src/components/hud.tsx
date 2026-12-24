@@ -11,7 +11,7 @@ import { LangButton, useT } from "./lang";
 const round = "inline-flex h-11 min-w-11 items-center justify-center text-paper/90 hover:text-lamp transition-colors veil-text";
 /** Controls sit at the edges. The menu holds links, and the clock holds everything about the night. */
 export function Hud() {
-  const { t, lang } = useT(), path = usePathname(), [open, setOpen] = useState<"menu" | "night" | null>(null), box = useRef<HTMLDivElement>(null);
+  const { t } = useT(), path = usePathname(), [open, setOpen] = useState<"menu" | "night" | null>(null), box = useRef<HTMLDivElement>(null);
   const sound = useCity((s) => s.sound), roam = useCity((s) => s.camera.mode === "roam"), tier = useCity((s) => s.tier), visitors = useCity((s) => s.visitors);
   const [seen, setSeen] = useState(path); if (seen !== path) { setSeen(path); setOpen(null); }
   useEffect(() => {
@@ -39,11 +39,11 @@ export function Hud() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between px-3 pb-2 tall:px-6 tall:pb-4 *:pointer-events-auto" role="group" aria-label={t("controls")}>
         <div className="flex">
           <button type="button" className={round} aria-pressed={sound} aria-label={t(sound ? "soundOff" : "soundOn")} title={t(sound ? "soundOff" : "soundOn")} onClick={() => city.set({ sound: !sound })}><SoundIcon on={sound} /></button>
-          {path === "/" && tier && tier !== "still" && <button type="button" className={round} aria-pressed={roam} aria-label={t(roam ? "path" : "roam")} title={t(roam ? "path" : "roam")} onClick={() => city.camera({ type: roam ? "PATH" : "ROAM" })}>{roam ? <PathIcon /> : <RoamIcon />}</button>}
+          {(path === "/" || path === "/leave") && tier && tier !== "still" && <button type="button" className={round} aria-pressed={roam} aria-label={t(roam ? "path" : "roam")} title={t(roam ? "path" : "roam")} onClick={() => city.camera({ type: roam ? "PATH" : "ROAM" })}>{roam ? <PathIcon /> : <RoamIcon />}</button>}
         </div>
         {roam && path === "/" && <p className="hidden pb-3 text-sm veil-text tall:block" role="status">{t("roamHelp")}</p>}
         <div className="flex items-center gap-2">
-          {visitors > 1 && <span className="text-sm text-paper/80 veil-text">{digits(lang, visitors)}</span>}
+          {visitors > 1 && <span className="text-sm text-paper/80 veil-text" data-visitors={visitors}>{t("visitors", { n: visitors })}</span>}
           <button type="button" data-for="night" className={round} aria-expanded={open === "night"} aria-controls="night" aria-label={t("night")} title={t("night")} onClick={() => setOpen(open === "night" ? null : "night")}><ClockIcon /></button>
         </div>
         {open === "night" && <Night />}

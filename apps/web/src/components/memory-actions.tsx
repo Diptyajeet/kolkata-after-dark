@@ -1,0 +1,12 @@
+"use client";
+import { useRef, useState } from "react";
+import type { Key } from "@/lib/i18n";
+import { useT } from "./lang";
+const REASONS = ["private", "untrue", "hurtful", "rights", "other"] as const;
+export function MemoryActions({ id, title }: { id: string; title: string }) {
+  const { t } = useT(), dialog = useRef<HTMLDialogElement>(null), [note, setNote] = useState<Key | null>(null), [error, setError] = useState<Key | null>(null);
+  const share = async () => { const url = `${location.origin}/m/${id}`; if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url }).catch(() => {}); return; } try { await navigator.clipboard.writeText(url); setNote("copied"); } catch { prompt(t("share"), url); } };
+  const send = async (f: FormData) => { try { const r = await fetch("/api/reports", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memoryId: id, reason: f.get("reason"), detail: f.get("detail") ?? "" }) }); if (!r.ok) { setError(r.status === 429 ? "e_too_many" : "e_other"); return; } setNote("reportThanks"); dialog.current?.close(); } catch { setError("e_offline"); } };
+  return <div className="mt-6 flex flex-wrap items-center gap-x-6"><button type="button" className="line min-h-9" onClick={() => void share()}>{t("share")}</button><button type="button" className="line min-h-9 text-dim" onClick={() => { setError(null); dialog.current?.showModal(); }}>{t("report")}</button><span role="status" className="text-lamp">{note && t(note)}</span>
+    <dialog ref={dialog} aria-labelledby="report-title" className="m-auto w-[26rem] max-w-[92vw] bg-deep p-7 text-paper backdrop:bg-night/80"><form action={send}><h2 id="report-title" className="text-2xl">{t("reportT")}</h2><fieldset className="mt-4"><legend className="sr-only">{t("reportT")}</legend>{REASONS.map((r, i) => <label key={r} className="flex min-h-10 items-center gap-3"><input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-4 accent-lamp" />{t(`r_${r}`)}</label>)}</fieldset><label className="mt-3 block" htmlFor="detail">{t("reportDetail")}</label><textarea id="detail" name="detail" maxLength={500} rows={3} className="field mt-1" />{error && <p role="alert" className="mt-2 text-ember">{t(error)}</p>}<div className="mt-5 flex gap-3"><button className="act act-main">{t("send")}</button><button type="button" className="act" onClick={() => dialog.current?.close()}>{t("cancel")}</button></div></form></dialog></div>;
+}

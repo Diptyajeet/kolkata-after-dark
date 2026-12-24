@@ -9,9 +9,9 @@ export type City = {
   tier: Tier | null; tierByHand: boolean; reduced: boolean; ready: boolean; lost: boolean; online: boolean; camera: CameraState;
   time: TimeMode; hour: number; rain: RainMode; sound: boolean; hover: string | null;
   districts: Partial<Record<DistrictId, CityState>>; arriving: ReadonlySet<string>; emphasis: ReadonlySet<string> | null; threads: readonly (readonly string[])[];
-  placing: { chosen: string | null; taken: ReadonlySet<string> } | null; visitors: number;
+  placing: { chosen: string | null; taken: ReadonlySet<string> } | null; visitors: number; own: Lantern | null; news: string | null;
 };
-let state: City = { tier: null, tierByHand: false, reduced: false, ready: false, lost: false, online: true, camera: initialCamera, time: "journey", hour: 19.6, rain: "auto", sound: false, hover: null, districts: {}, arriving: new Set(), emphasis: null, threads: [], placing: null, visitors: 0 };
+let state: City = { tier: null, tierByHand: false, reduced: false, ready: false, lost: false, online: true, camera: initialCamera, time: "journey", hour: 19.6, rain: "auto", sound: false, hover: null, districts: {}, arriving: new Set(), emphasis: null, threads: [], placing: null, visitors: 0, own: null, news: null };
 const listeners = new Set<() => void>();
 const server = state;
 
@@ -31,8 +31,8 @@ export const city = {
   apply(id: DistrictId, events: readonly CityEvent[], announce: boolean) {
     const before = state.districts[id] ?? emptyCity(), after = events.reduce(applyEvent, before);
     if (after === before) return;
-    const fresh = announce ? events.flatMap((e) => (e.type === "lit" && !before.entries.get(e.lantern.id)?.lantern ? [e.lantern.id] : [])) : [];
-    city.set({ districts: { ...state.districts, [id]: after }, ...(fresh.length ? { arriving: new Set([...state.arriving, ...fresh]) } : {}) });
+    const lit = announce ? events.flatMap((e) => (e.type === "lit" && !before.entries.get(e.lantern.id)?.lantern ? [e.lantern] : [])) : [], fresh = lit.map((l) => l.id).filter((id) => id !== state.own?.id);
+    city.set({ districts: { ...state.districts, [id]: after }, ...(fresh.length ? { arriving: new Set([...state.arriving, ...fresh]) } : {}), ...(lit.length ? { news: lit.at(-1)!.title } : {}) });
   },
 };
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };

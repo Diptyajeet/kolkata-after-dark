@@ -34,7 +34,7 @@ export function Journey({ near }: { near: Near }) {
     return () => ctx.revert();
   }, []);
   return (
-    <main id="content" ref={root} className="pointer-events-none relative z-10" inert={roam}>
+    <main id="content" ref={root} className="pointer-events-none relative z-10 overflow-x-clip" inert={roam}>
       <div ref={veil} aria-hidden className="fixed inset-0 -z-10 bg-night" />
       <section className="flex min-h-dvh flex-col items-center justify-center px-6 pb-24 text-center">
         <span aria-hidden className="mb-9 block h-24 w-16 rounded-[46%] bg-[radial-gradient(ellipse_at_50%_62%,#fff1cf_0%,#ffbd6b_30%,#e07a2c_72%,#7a3a14_100%)] shadow-[0_0_90px_28px_#ff9a3c4d] motion-safe:animate-[pulse_5s_ease-in-out_infinite]" />
