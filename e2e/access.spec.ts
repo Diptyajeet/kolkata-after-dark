@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
-import { visitor } from "./help";
+import { expect } from "@playwright/test";
+import { visitor, test } from "./help";
 for (const lang of ["en", "bn"] as const)
   test(`every page passes the automatic accessibility checks in ${lang}`, async ({ browser }) => {
     test.setTimeout(120_000);

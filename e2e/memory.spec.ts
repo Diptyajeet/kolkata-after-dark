@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createRequire } from "node:module";
-import { visitor } from "./help";
+import { visitor, test } from "./help";
 const sharp = createRequire(`${process.cwd()}/apps/web/package.json`)("sharp") as typeof import("../apps/web/node_modules/sharp");
 
 test("a memory goes from one person, past a moderator, to everyone's screen", async ({ browser }) => {

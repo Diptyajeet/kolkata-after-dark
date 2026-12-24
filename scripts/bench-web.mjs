@@ -30,7 +30,7 @@ if (want("vitals")) {
   await b.close();
 }
 const stops = async (p) => p.locator("[data-stop]").evaluateAll((e) => e.map((x) => x.id));
-const goTo = async (p, id) => { await p.evaluate((i) => document.getElementById(i).scrollIntoView({ block: "center", behavior: "instant" }), id); await frames(p, 70); };
+const goTo = async (p, id) => { await p.evaluate((i) => document.getElementById(i).scrollIntoView({ block: "center", behavior: "instant" }), id); const need = { college: "college-street", tram: "college-street", lane: "kumartuli", pandal: "kumartuli", dawn: "kumartuli" }[id] ?? "howrah"; await p.waitForFunction((d) => document.querySelector("canvas")?.dataset.built?.split(" ").includes(d), need, { timeout: 30_000 }); await frames(p, 70); };
 if (want("draws")) {
   const b = await launch(false);
   for (const tier of ["medium", "low", "high"]) { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.addInitScript(() => { window.__kadMeasure = true; }); await p.goto(`${base}/?tier=${tier}`); await ready(p); const out = []; for (const id of await stops(p)) { await goTo(p, id); const k = await p.evaluate(() => window.__kad); out.push([id, k.drawCalls, k.triangles, k.backend]); } const most = out.reduce((a, x) => (x[1] > a[1] ? x : a)), tri = out.reduce((a, x) => (x[2] > a[2] ? x : a)); console.log(`Draw calls at ${tier}: at most ${most[1]} (${most[0]}). Triangles: at most ${tri[2].toLocaleString("en")} (${tri[0]}). ${most[3]}`); await p.close(); }

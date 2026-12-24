@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { visitor } from "./help";
+import { expect } from "@playwright/test";
+import { visitor, test } from "./help";
 test("the drawn city opens a memory, and Back returns to the same place on the walk", async ({ browser }) => {
   test.setTimeout(120_000);
   const { page, errors } = await visitor(browser, { tier: "low" }); await page.goto("/"); await expect(page.locator("body")).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
@@ -24,4 +24,9 @@ test("when the 3D city cannot start, the pictures and every word are still there
   const { page, context } = await visitor(browser, { tier: "medium" });
   await context.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { if (a[0] !== "2d") throw new Error("no graphics"); return (get as (...x: unknown[]) => unknown).apply(this, a); } as never; Object.defineProperty(navigator, "gpu", { value: undefined }); });
   await page.goto("/"); await expect(page.locator("body")).toHaveAttribute("data-tier", "still", { timeout: 30_000 }); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.locator("picture").first()).toBeAttached();
+});
+test("when the graphics chip never answers, the visitor gets the pictures instead of a wait without end", async ({ browser }) => {
+  const { page, context } = await visitor(browser, { tier: "medium" });
+  await context.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: { requestAdapter: () => new Promise(() => {}), getPreferredCanvasFormat: () => "bgra8unorm" } }));
+  await page.goto("/"); await expect(page.locator("body")).toHaveAttribute("data-tier", "medium"); await expect(page.locator("body")).toHaveAttribute("data-tier", "still", { timeout: 25_000 }); await expect(page.locator("body")).toHaveAttribute("data-ready", "1");
 });
