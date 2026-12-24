@@ -1,0 +1,29 @@
+import { CatmullRomCurve3, Vector3 } from "three/webgpu";
+
+/** Authored camera stops: where it is, what it looks at, lens (vertical degrees). */
+type Stop = { p: [number, number, number]; t: [number, number, number]; fov: number; name?: string };
+export const STOPS: readonly Stop[] = [
+  { p: [-6, 3.2, 46], t: [-16, 15, -150], fov: 36, name: "river" },
+  { p: [6, 21, 22], t: [-26, 22, -150], fov: 40 },
+  { p: [49.6, 5.3, 9], t: [13, 14.6, -110], fov: 41, name: "ghat" },
+  { p: [54.6, 7.3, -7], t: [61.4, 7, -17.4], fov: 42, name: "tea" },
+  { p: [43.2, 5.4, -25], t: [48.6, 7.4, -47], fov: 44, name: "pavilion" },
+  { p: [24, 3, -22], t: [14, 5.4, -78], fov: 42, name: "boats" },
+  { p: [4, 4.4, -92], t: [-26, 27, -150], fov: 52, name: "under" },
+];
+
+const curve = (get: (s: Stop) => [number, number, number]) => new CatmullRomCurve3(STOPS.map((s) => new Vector3(...get(s))), false, "centripetal");
+const positions = curve((s) => s.p), targets = curve((s) => s.t);
+
+export type Pose = { position: Vector3; target: Vector3; fov: number };
+export const newPose = (): Pose => ({ position: new Vector3(), target: new Vector3(), fov: 40 });
+
+/** Pose at progress 0..1. A wide lens is used on tall screens so the subject still fits. */
+export function poseAt(progress: number, aspect: number, out: Pose): Pose {
+  const u = Math.min(1, Math.max(0, progress)), x = u * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x)), f = x - i, e = f * f * (3 - 2 * f);
+  positions.getPoint((i + e) / (STOPS.length - 1), out.position); targets.getPoint((i + e) / (STOPS.length - 1), out.target);
+  out.fov = lens(STOPS[i]!.fov + (STOPS[i + 1]!.fov - STOPS[i]!.fov) * e, aspect);
+  return out;
+}
+export const lens = (fov: number, aspect: number) => (aspect >= 1.2 ? fov : Math.min(64, fov * (1 + (1.2 - aspect) * 0.62)));
+export const progressOf = (name: string) => Math.max(0, STOPS.findIndex((s) => s.name === name)) / (STOPS.length - 1);
