@@ -12,7 +12,7 @@ export async function signIn(page: Page, email: string) {
 export async function visitor(browser: Browser, o: { who?: "writer" | "admin"; tier?: string; lang?: "bn" } & Parameters<Browser["newContext"]>[0] = {}): Promise<{ context: BrowserContext; page: Page; errors: string[] }> {
   const { who, tier = "still", lang, ...rest } = o, context = await browser.newContext({ ...rest, ...(who ? { storageState: state(who) } : {}) });
   await context.addInitScript((t) => localStorage.setItem("kad:tier", t), tier);
-  if (lang) await context.addCookies([{ name: "lang", value: lang, url: process.env.BASE_URL ?? "http://localhost:3100" }]);
+  if (lang) await context.addCookies([{ name: "lang", value: lang, url: process.env.BASE_URL ?? "http://localhost:3417" }]);
   const page = await context.newPage(), errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (/Content Security Policy|hydrat/i.test(m.text())) errors.push(m.text()); });
   return { context, page, errors };
 }
