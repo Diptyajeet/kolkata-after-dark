@@ -46,7 +46,7 @@ export function Journey({ near }: { near: Near }) {
       </section>
       {CHAPTERS.map((c) => (
         <section key={c.id} id={c.id} data-stop className={`flex min-h-[135dvh] items-center px-5 tall:px-[7vw] ${c.side === "right" ? "tall:justify-end" : ""}`} style={{ visibility: roam ? "hidden" : undefined }}>
-          <div data-text className="scrim max-w-[23rem] veil-text">
+          <div data-text className="scrim mt-[36dvh] max-w-[23rem] veil-text tall:mt-0">
             <h2 className="text-3xl tall:text-[2.6rem]">{t(c.title)}</h2>
             <p className="mt-3 text-lg leading-relaxed text-paper/95">{t(c.text)}</p>
             {!!near[c.id]?.length && <><h3 className="mt-6 flex items-center gap-2 font-quiet text-sm text-lamp"><LanternIcon size={16} />{t("here")}</h3>

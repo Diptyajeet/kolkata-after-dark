@@ -20,3 +20,8 @@ test("a break in the connection heals by itself", async ({ browser }) => {
   const { page, context } = await visitor(browser); await page.goto("/"); await expect(page.locator("body")).toHaveAttribute("data-live", "howrah");
   await context.setOffline(true); await expect(page.locator("body")).not.toHaveAttribute("data-live", "howrah"); await context.setOffline(false); await expect(page.locator("body")).toHaveAttribute("data-live", "howrah");
 });
+test("when the 3D city cannot start, the pictures and every word are still there", async ({ browser }) => {
+  const { page, context } = await visitor(browser, { tier: "medium" });
+  await context.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { if (a[0] !== "2d") throw new Error("no graphics"); return (get as (...x: unknown[]) => unknown).apply(this, a); } as never; Object.defineProperty(navigator, "gpu", { value: undefined }); });
+  await page.goto("/"); await expect(page.locator("body")).toHaveAttribute("data-tier", "still", { timeout: 30_000 }); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.locator("picture").first()).toBeAttached();
+});

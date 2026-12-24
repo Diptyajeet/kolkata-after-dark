@@ -104,3 +104,11 @@ describe("samples and search", () => {
     expect(await publicThreads(c.db)).toHaveLength(0);
   });
 });
+
+describe("search by thread", () => {
+  it("finds memories by the name of their thread, in both languages", async () => {
+    await c.db.execute(sql`DELETE FROM moderation_event`); await addSamples(c.db);
+    const puja = (await publicThreads(c.db)).find((t) => t.id === "durga-puja")!.memories.map((m) => m.id).sort();
+    for (const q of ["puja", "পুজো", "দুর্গা"]) { const found = (await searchPublic(c.db, q, null)).map((m) => m.id); if (q === "puja") expect(found).toEqual(expect.arrayContaining(puja)); else expect(found.length, q).toBeGreaterThan(0); }
+  });
+});

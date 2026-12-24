@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ANCHORS, journeyHour, kolkataHour, visibleLanterns, type DistrictId, type Lantern, type Tier } from "@kad/shared";
 import type { FrameInfo } from "@kad/scene";
 import { city, live, useCity, walk } from "@/lib/store";
@@ -13,6 +13,13 @@ import { StillCity } from "./still";
 import { useT } from "./lang";
 
 const CityCanvas = dynamic(() => import("@kad/scene").then((m) => m.CityCanvas), { ssr: false });
+/** If the 3D city fails for any reason, the still pictures take its place and every word stays readable. */
+class Guard extends Component<{ onFail(): void; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override componentDidCatch() { this.props.onFail(); }
+  override render() { return this.state.failed ? null : this.props.children; }
+}
 export type Initial = { id: DistrictId; seq: number; lanterns: Lantern[] }[];
 
 export function CityShell({ initial, children }: { initial: Initial; children: React.ReactNode }) {
@@ -35,12 +42,12 @@ export function CityShell({ initial, children }: { initial: Initial; children: R
 
   /* The address decides what the camera does, so links, Back and the canvas always agree. */
   const open = path.match(/^\/m\/([^/]+)$/)?.[1] ?? null;
-  useEffect(() => { if (open) city.camera({ type: "VISIT", id: decodeURIComponent(open) }); else if (path !== "/leave") city.camera({ type: "LEAVE" }); }, [open, path]);
+  useEffect(() => { if (open) city.camera({ type: "VISIT", id: decodeURIComponent(open) }); else if (!/^\/(leave|search|threads)/.test(path)) city.camera({ type: "LEAVE" }); }, [open, path]);
   useEffect(() => { document.documentElement.style.overflow = s.camera.mode === "roam" && path === "/" ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [s.camera.mode, path]);
 
   /* Hour of the night */
   useEffect(() => {
-    const tick = () => { const c = city.get(); live.current.hour = c.time === "manual" ? c.hour : c.time === "now" ? kolkataHour(new Date()) : journeyHour(live.current.progress); live.current.rain = c.rain === "auto" ? null : c.rain === "off" ? 0 : 1; };
+    const tick = () => { const c = city.get(); live.current.hour = c.time === "manual" ? c.hour : c.time === "now" ? kolkataHour(new Date()) : journeyHour(live.current.progress < 0.03 && location.pathname !== "/" ? 0.2 : live.current.progress); live.current.rain = c.rain === "auto" ? null : c.rain === "off" ? 0 : 1; };
     tick(); const id = setInterval(tick, 100); return () => clearInterval(id);
   }, []);
 
@@ -51,7 +58,7 @@ export function CityShell({ initial, children }: { initial: Initial; children: R
     return () => { on = false; };
   }, [s.sound]);
   useEffect(() => () => { sound.current?.close(); sound.current = null; }, []);
-  useEffect(() => { if (s.camera.mode === "visiting") sound.current?.chime(); }, [s.camera.mode]);
+  useEffect(() => { if (s.camera.mode === "visiting" && s.camera.id !== "group") sound.current?.chime(); }, [s.camera]);
   const onFrame = useCallback((f: FrameInfo) => { where.x = f.x; where.z = f.z; const now = performance.now(), dt = (now - clock.current) / 1000; if (dt < 0.1) return; clock.current = now; sound.current?.update(f, Math.min(dt, 1), live.current.rain ?? f.day.rain); }, []);
 
   useEffect(() => goLive(), []);
@@ -69,9 +76,9 @@ export function CityShell({ initial, children }: { initial: Initial; children: R
         <StillCity active={still} />
         {start && s.tier && s.tier !== "still" && (
           <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: s.ready ? 1 : 0, touchAction: s.camera.mode === "roam" ? "none" : "pan-y" }}>
-            <CityCanvas tier={s.tier} reduced={s.reduced} live={live} camera={s.camera} lanterns={lanterns} arriving={s.arriving} emphasis={s.emphasis} threads={s.threads} placing={placing} label={label} paused={false} forceWebGL={typeof location !== "undefined" && location.search.includes("gl2")}
+            <Guard onFail={() => city.set({ tier: "still", lost: true, ready: false })}><CityCanvas tier={s.tier} reduced={s.reduced} live={live} camera={s.camera} lanterns={lanterns} arriving={s.arriving} emphasis={s.emphasis} threads={s.threads} placing={placing} label={label} paused={false} forceWebGL={typeof location !== "undefined" && location.search.includes("gl2")}
               onCamera={city.camera} onPick={(id) => { if (path === "/") walk.scrollY = scrollY; router.push(`/m/${encodeURIComponent(id)}`, { scroll: false }); }} onPickAnchor={(id) => { const p = city.get().placing; if (p) city.set({ placing: { ...p, chosen: id } }); }}
-              onHover={(id) => city.set({ hover: id })} onReady={() => city.set({ ready: true })} onTier={(tier: Tier) => { if (!city.get().tierByHand) city.set({ tier, ready: false }); }} onLost={onLost} onFrame={onFrame} />
+              onHover={(id) => city.set({ hover: id })} onReady={() => city.set({ ready: true })} onTier={(tier: Tier) => { if (!city.get().tierByHand) city.set({ tier, ready: false }); }} onLost={onLost} onFrame={onFrame} /></Guard>
           </div>)}
         <div ref={label} aria-hidden className="pointer-events-none absolute left-0 top-0 whitespace-nowrap font-memory text-lg veil-text transition-opacity duration-200" style={{ opacity: hover && !open ? 1 : 0 }}>{hover}</div>
       </div>

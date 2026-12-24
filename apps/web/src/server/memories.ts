@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lte, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { ANCHOR_BY_ID, canMove, fuse, PUBLIC_STATUS, tokenize, type CityEvent, type DistrictId, type Lantern, type MemoryInput, type Status } from "@kad/shared";
 import type { Db } from "./db/connect";
 import { anchor, district, fileTrash, media, memory, moderationEvent, outbox, pipelineStep, report, thread, threadMemory } from "./db/schema";
@@ -78,6 +78,8 @@ export async function searchPublic(db: Db, query: string, embed: Embedder | null
   const lists = [
     list(sql`${memory.searchWords} @@ ${q}`, sql`ts_rank(${memory.searchWords}, ${q}) DESC`),
     list(sql`word_similarity(${text}, ${memory.searchText}) > 0.45`, sql`word_similarity(${text}, ${memory.searchText}) DESC`),
+    // The name of a thread finds the memories on it.
+    db.select({ id: memory.id }).from(threadMemory).innerJoin(thread, eq(thread.id, threadMemory.threadId)).innerJoin(memory, eq(memory.id, threadMemory.memoryId)).where(and(isPublic, or(...words.map((w) => sql`position(${w} in lower(normalize(${thread.titleEn} || ' ' || ${thread.titleBn}, NFC))) > 0`)))).orderBy(asc(threadMemory.position)).limit(limit).then((r) => [...new Set(r.map((x) => x.id))]),
   ];
   if (embed) lists.push(embed(query).then((v) => { const near = sql`${memory.embedding} <=> ${JSON.stringify(v)}::vector`; return list(sql`${near} < 0.6`, near); }).catch(() => []));
   const ids = fuse(await Promise.all(lists)).slice(0, limit);
