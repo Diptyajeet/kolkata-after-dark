@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull, lte, ne, sql, type SQL } from "drizzle-orm";
 import { ANCHOR_BY_ID, canMove, fuse, PUBLIC_STATUS, tokenize, type CityEvent, type DistrictId, type Lantern, type MemoryInput, type Status } from "@kad/shared";
 import type { Db } from "./db/connect";
-import { anchor, district, media, memory, moderationEvent, outbox, pipelineStep, report, thread, threadMemory } from "./db/schema";
+import { anchor, district, fileTrash, media, memory, moderationEvent, outbox, pipelineStep, report, thread, threadMemory } from "./db/schema";
 import { searchFields } from "./search-text";
 
 export class Refused extends Error {
@@ -134,6 +134,7 @@ export async function editMemory(db: Db, userId: string, id: string, input: Memo
     await db.transaction(async (tx) => {
       const m = await lockOwn(tx, userId, id);
       await claimMedia(tx, userId, input.mediaId);
+      if (m.mediaId && m.mediaId !== input.mediaId) { await tx.update(memory).set({ mediaId: null }).where(eq(memory.id, id)); await dropMedia(tx, eq(media.id, m.mediaId)); }
       await tx.delete(pipelineStep).where(eq(pipelineStep.memoryId, id));
       await move(tx, m, "received", { ...inputFields(input), districtId, checks: [] });
     });
@@ -142,20 +143,20 @@ export async function editMemory(db: Db, userId: string, id: string, input: Memo
 export const hideMemory = (db: Db, userId: string, id: string) => db.transaction(async (tx) => move(tx, await lockOwn(tx, userId, id), "hidden"));
 /** Showing it again is a new request, so it is checked again. */
 export const unhideMemory = (db: Db, userId: string, id: string) => db.transaction(async (tx) => { await lockOwn(tx, userId, id).then((m) => move(tx, m, "received")); await tx.delete(pipelineStep).where(eq(pipelineStep.memoryId, id)); });
-/** Returns the media id whose files must be deleted too. */
-export async function deleteMemory(db: Db, userId: string, id: string): Promise<string | null> {
-  return db.transaction(async (tx) => {
+/** The files are deleted by `syncFiles`, from the list written here. */
+export async function deleteMemory(db: Db, userId: string, id: string): Promise<void> {
+  await db.transaction(async (tx) => {
     const m = await lockOwn(tx, userId, id);
     if (m.status === "live") await publish(tx, m.districtId, (seq) => ({ type: "out", seq, district: m.districtId, id }));
     await tx.delete(memory).where(eq(memory.id, id));
-    if (m.mediaId) await tx.delete(media).where(eq(media.id, m.mediaId));
-    return m.mediaId;
+    if (m.mediaId) await dropMedia(tx, eq(media.id, m.mediaId));
   });
 }
-export async function deleteAccountData(db: Db, userId: string): Promise<string[]> {
+const dropMedia = async (tx: Tx, which: SQL) => { const gone = await tx.delete(media).where(which).returning({ mediaId: media.id }); if (gone.length) await tx.insert(fileTrash).values(gone).onConflictDoNothing(); };
+export async function deleteAccountData(db: Db, userId: string): Promise<void> {
   const own = await db.select({ id: memory.id }).from(memory).where(eq(memory.userId, userId));
   for (const m of own) await deleteMemory(db, userId, m.id);
-  return (await db.delete(media).where(eq(media.userId, userId)).returning({ id: media.id })).map((r) => r.id);
+  await db.transaction((tx) => dropMedia(tx, eq(media.userId, userId)));
 }
 export const ownMemories = (db: Db, userId: string) => db.select({ memory, mediaKind: media.kind, mediaStatus: media.status, peaks: media.peaks, seconds: media.seconds }).from(memory).leftJoin(media, eq(media.id, memory.mediaId)).where(eq(memory.userId, userId)).orderBy(desc(memory.createdAt));
 export const ownMemory = async (db: Db, userId: string, id: string) => (await db.select().from(memory).where(and(eq(memory.id, id), eq(memory.userId, userId))))[0] ?? null;

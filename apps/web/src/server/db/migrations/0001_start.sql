@@ -32,8 +32,12 @@ CREATE INDEX anchor_pos ON anchor USING gist (pos);
 CREATE TABLE media (
   id uuid PRIMARY KEY, user_id text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE, kind text NOT NULL CHECK (kind IN ('photo','sound')),
   status text NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','uploaded','ready','failed')),
-  bytes integer NOT NULL, mime text NOT NULL, width integer, height integer, seconds real, peaks jsonb, created_at timestamptz NOT NULL DEFAULT now()
+  bytes integer NOT NULL, mime text NOT NULL, width integer, height integer, seconds real, peaks jsonb,
+  -- True while copies may exist under the public address.
+  published boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Files still to be deleted. Written together with the row that owned them, so a crash cannot leave files behind.
+CREATE TABLE file_trash (media_id uuid PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE memory (
   id text PRIMARY KEY, district_id text NOT NULL REFERENCES district(id), anchor_id text NOT NULL REFERENCES anchor(id),
   user_id text REFERENCES "user"(id) ON DELETE CASCADE, media_id uuid UNIQUE REFERENCES media(id) ON DELETE SET NULL,

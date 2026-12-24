@@ -15,7 +15,8 @@ export const requestLimit = pgTable("rate_limit", { key: text("key").primaryKey(
 
 export const district = pgTable("district", { id: text("id").primaryKey(), seq: integer("seq").notNull().default(0) });
 export const anchor = pgTable("anchor", { id: text("id").primaryKey(), districtId: text("district_id").notNull(), spot: text("spot").notNull(), pos: point("pos", { mode: "xy" }).notNull(), y: real("y").notNull() });
-export const media = pgTable("media", { id: uuid("id").primaryKey(), userId: text("user_id").notNull(), kind: text("kind").$type<"photo" | "sound">().notNull(), status: text("status").$type<"waiting" | "uploaded" | "ready" | "failed">().notNull().default("waiting"), bytes: integer("bytes").notNull(), mime: text("mime").notNull(), width: integer("width"), height: integer("height"), seconds: real("seconds"), peaks: jsonb("peaks").$type<number[]>(), createdAt: at("created_at").notNull().defaultNow() });
+export const media = pgTable("media", { id: uuid("id").primaryKey(), userId: text("user_id").notNull(), kind: text("kind").$type<"photo" | "sound">().notNull(), status: text("status").$type<"waiting" | "uploaded" | "ready" | "failed">().notNull().default("waiting"), bytes: integer("bytes").notNull(), mime: text("mime").notNull(), width: integer("width"), height: integer("height"), seconds: real("seconds"), peaks: jsonb("peaks").$type<number[]>(), published: boolean("published").notNull().default(false), createdAt: at("created_at").notNull().defaultNow() });
+export const fileTrash = pgTable("file_trash", { mediaId: uuid("media_id").primaryKey(), createdAt: at("created_at").notNull().defaultNow() });
 export type Check = { name: string; note: string };
 export const memory = pgTable("memory", {
   id: text("id").primaryKey(), districtId: text("district_id").notNull(), anchorId: text("anchor_id").notNull(), userId: text("user_id"), mediaId: uuid("media_id"),

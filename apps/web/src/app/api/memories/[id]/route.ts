@@ -1,0 +1,11 @@
+import { memoryInput } from "@kad/shared";
+import { z } from "zod";
+import { after } from "next/server";
+import { route } from "@/server/http";
+import { deleteMemory, editMemory, hideMemory, unhideMemory } from "@/server/memories";
+import { settle, startProcessing } from "@/server/services";
+import { reportError } from "@/server/watch";
+const later = (run: () => Promise<unknown>) => after(() => run().catch((e) => reportError(e, { during: "after change" })));
+export const PUT = route({ access: "person", limit: ["write", 20, 3600], input: memoryInput, async run({ db, person, input, params }) { await editMemory(db, person.id, params.id!, input); later(async () => { await settle(); await startProcessing(params.id!); }); } });
+export const PATCH = route({ access: "person", limit: ["change", 60, 3600], input: z.object({ show: z.boolean() }), async run({ db, person, input, params }) { await (input.show ? unhideMemory : hideMemory)(db, person.id, params.id!); later(async () => { await settle(); if (input.show) await startProcessing(params.id!); }); } });
+export const DELETE = route({ access: "person", limit: ["change", 60, 3600], async run({ db, person, params }) { await deleteMemory(db, person.id, params.id!); later(settle); } });
