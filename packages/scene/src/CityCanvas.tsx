@@ -23,7 +23,7 @@ export type CityProps = {
   tier: Exclude<Tier, "still">; reduced: boolean; live: RefObject<CityLive>; camera: CameraState; lanterns: readonly Lantern[]; arriving: ReadonlySet<string>;
   emphasis: ReadonlySet<string> | null; threads: readonly (readonly string[])[]; placing: { free: readonly Anchor[]; chosen: string | null } | null; label: RefObject<HTMLElement | null>;
   forceWebGL?: boolean; paused: boolean;
-  onCamera(e: CameraEvent): void; onPick(id: string): void; onPickAnchor(id: string): void; onHover(id: string | null): void; onReady(): void; onTier(t: Tier): void; onLost(): void; onFrame?(f: FrameInfo): void;
+  onCamera(e: CameraEvent): void; onPick(id: string): void; onPickAnchor(id: string): void; onHover(id: string | null): void; onReady(): void; onTier(t: Tier): void; onLost(): void; /** The browser never answered when asked for the graphics chip. */ onStuck(): void; onFrame?(f: FrameInfo): void;
 };
 
 function Scene(props: CityProps) {
@@ -131,7 +131,8 @@ function Scene(props: CityProps) {
     const pose = kit.director.pose; cam.position.copy(pose.position); cam.lookAt(pose.target);
     if (Math.abs(cam.fov - pose.fov) > 0.001 || cam.aspect !== size.width / size.height) { cam.fov = pose.fov; cam.aspect = size.width / size.height; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld(); kit.air.sky.position.copy(cam.position);
-    if (kit.streamer.update(cam.position.x, cam.position.z, dt, kit.director.dest.position) || !kit.streamer.loaded.size) moving = true;
+    if (kit.streamer.update(cam.position.x, cam.position.z, dt, kit.director.dest.position)) { moving = true; gl.domElement.dataset.built = [...kit.streamer.loaded.keys()].join(" "); }
+    if (!kit.streamer.loaded.size) moving = true;
     if (kit.field.update(cam.position.x, cam.position.y, cam.position.z, dt)) moving = true;
     if (kit.free.update(cam.position.x, cam.position.y, cam.position.z, dt)) moving = true;
     tmp.ahead.copy(pose.target).sub(pose.position).normalize();
@@ -156,15 +157,18 @@ function Scene(props: CityProps) {
   return null;
 }
 
+const START_LIMIT = 10_000;
 export function CityCanvas(props: CityProps) {
-  const lost = useRef(props.onLost); useEffect(() => { lost.current = props.onLost; });
+  const lost = useRef(props.onLost), stuck = useRef(props.onStuck); useEffect(() => { lost.current = props.onLost; stuck.current = props.onStuck; });
   return (
     <Canvas key={props.tier} dpr={[1, TIERS[props.tier].maxPixelRatio]} camera={{ near: 0.3, far: 1200 }} frameloop={props.paused ? "never" : props.reduced ? "demand" : "always"} aria-hidden
       gl={async (defaults) => {
         const r = new WebGPURenderer({ canvas: defaults.canvas as HTMLCanvasElement, antialias: props.tier !== "low", forceWebGL: props.forceWebGL ?? false });
         r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
         r.onDeviceLost = (info: { reason?: string | null }) => { if (info.reason !== "destroyed") lost.current(); };
-        await r.init();
+        // A busy graphics chip can leave this call without any answer, so it gets a limit. A hidden tab is given more time.
+        const watch = setInterval(() => { if (document.hidden) return; clearInterval(watch); stuck.current(); }, START_LIMIT);
+        try { await r.init(); } finally { clearInterval(watch); }
         return r as never;
       }}>
       <Scene {...props} />

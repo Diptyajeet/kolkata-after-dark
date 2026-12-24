@@ -78,7 +78,7 @@ export function CityShell({ initial, children }: { initial: Initial; children: R
           <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: s.ready ? 1 : 0, touchAction: s.camera.mode === "roam" ? "none" : "pan-y" }}>
             <Guard onFail={() => city.set({ tier: "still", lost: true, ready: false })}><CityCanvas tier={s.tier} reduced={s.reduced} live={live} camera={s.camera} lanterns={lanterns} arriving={s.arriving} emphasis={s.emphasis} threads={s.threads} placing={placing} label={label} paused={false} forceWebGL={typeof location !== "undefined" && location.search.includes("gl2")}
               onCamera={city.camera} onPick={(id) => { if (path === "/") walk.scrollY = scrollY; router.push(`/m/${encodeURIComponent(id)}`, { scroll: false }); }} onPickAnchor={(id) => { const p = city.get().placing; if (p) city.set({ placing: { ...p, chosen: id } }); }}
-              onHover={(id) => city.set({ hover: id })} onReady={() => city.set({ ready: true })} onTier={(tier: Tier) => { if (!city.get().tierByHand) city.set({ tier, ready: false }); }} onLost={onLost} onFrame={onFrame} /></Guard>
+              onHover={(id) => city.set({ hover: id })} onReady={() => city.set({ ready: true })} onTier={(tier: Tier) => { if (!city.get().tierByHand) city.set({ tier, ready: false }); }} onLost={onLost} onStuck={() => { if (!city.get().ready) city.set({ tier: "still", lost: true }); }} onFrame={onFrame} /></Guard>
           </div>)}
         <div ref={label} aria-hidden className="pointer-events-none absolute left-0 top-0 whitespace-nowrap font-memory text-lg veil-text transition-opacity duration-200" style={{ opacity: hover && !open ? 1 : 0 }}>{hover}</div>
       </div>
