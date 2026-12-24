@@ -14,8 +14,8 @@ const hex = (h: string): RGB => {
 type Key = { hour: number; state: DayState };
 export const DAY_KEYS: readonly Key[] = [
   { hour: 0, state: { skyTop: hex("#04141b"), skyLow: hex("#16383d"), glow: hex("#5a4122"), fog: hex("#123036"), ambient: hex("#2b5058"), lamps: 1, windows: 0.35, mist: 0.75, rain: 0.8, stars: 0.15, birds: 0, traffic: 0.2 } },
-  { hour: 3.5, state: { skyTop: hex("#05161f"), skyLow: hex("#173a42"), glow: hex("#4b3a24"), fog: hex("#15343b"), ambient: hex("#2c515a"), lamps: 0.95, windows: 0.15, mist: 0.95, rain: 0.45, stars: 0.3, birds: 0, traffic: 0.08 } },
-  { hour: 5.1, state: { skyTop: hex("#1d3d4c"), skyLow: hex("#7f8f8c"), glow: hex("#c98d5e"), fog: hex("#55706f"), ambient: hex("#5e7d80"), lamps: 0.6, windows: 0.2, mist: 1, rain: 0.12, stars: 0.05, birds: 0.9, traffic: 0.2 } },
+  { hour: 3.5, state: { skyTop: hex("#05161f"), skyLow: hex("#173a42"), glow: hex("#4b3a24"), fog: hex("#15343b"), ambient: hex("#2c515a"), lamps: 0.95, windows: 0.15, mist: 0.8, rain: 0.45, stars: 0.3, birds: 0, traffic: 0.08 } },
+  { hour: 5.1, state: { skyTop: hex("#1d3d4c"), skyLow: hex("#5f7678"), glow: hex("#b67a55"), fog: hex("#486365"), ambient: hex("#557276"), lamps: 0.62, windows: 0.2, mist: 0.62, rain: 0.12, stars: 0.05, birds: 0.9, traffic: 0.2 } },
   { hour: 7, state: { skyTop: hex("#5d8490"), skyLow: hex("#c7bfa6"), glow: hex("#e0b684"), fog: hex("#9aa99f"), ambient: hex("#9db1ac"), lamps: 0.12, windows: 0.05, mist: 0.6, rain: 0.05, stars: 0, birds: 0.7, traffic: 0.6 } },
   { hour: 12, state: { skyTop: hex("#6f969d"), skyLow: hex("#bcc5b9"), glow: hex("#cfc7ab"), fog: hex("#a3b2ab"), ambient: hex("#b4c1ba"), lamps: 0.06, windows: 0, mist: 0.35, rain: 0.25, stars: 0, birds: 0.3, traffic: 1 } },
   { hour: 16.5, state: { skyTop: hex("#4c7480"), skyLow: hex("#c9b48e"), glow: hex("#dfa566"), fog: hex("#8d9a8c"), ambient: hex("#94a49b"), lamps: 0.15, windows: 0.1, mist: 0.4, rain: 0.35, stars: 0, birds: 0.5, traffic: 0.9 } },

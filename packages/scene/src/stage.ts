@@ -1,4 +1,4 @@
-import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, SphereGeometry, type Material } from "three/webgpu";
+import { Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, SphereGeometry, type Material } from "three/webgpu";
 import { TIERS, type DistrictId, type Tier } from "@kad/shared";
 import type { District } from "./district";
 import { mistMaterial, paperMaterial, rainMaterial, skyMaterial, waterMaterial } from "./materials";
@@ -16,7 +16,7 @@ export function buildAir(tier: LiveTier) {
   drops.instanceCount = n;
   const rain = new Mesh(drops, rainMaterial(new InstancedBufferAttribute(seed, 3))); rain.frustumCulled = false; rain.renderOrder = 30;
   group.add(sky, rain);
-  return { group, sky, dispose: () => disposeTree(group) };
+  return { group, sky, rain, dispose: () => disposeTree(group) };
 }
 
 const BUILDERS: Partial<Record<DistrictId, () => District>> = { howrah: buildHowrah };
@@ -51,11 +51,25 @@ export function disposeTree(root: Group) {
   root.removeFromParent();
 }
 
-/** Other visitors as folded paper boats. */
-export function paperBoat(): InstancedBufferGeometry {
-  const v = [[-1, 0.62, 0], [-0.55, 0, 0.18], [0.55, 0, 0.18], [1, 0.62, 0], [0, 0.42, 0.42], [-0.55, 0, -0.18], [0.55, 0, -0.18], [0, 0.42, -0.42], [0, 1, 0], [-0.5, 0.36, 0], [0.5, 0.36, 0]];
-  const f = [0, 1, 4, 1, 2, 4, 2, 3, 4, 0, 7, 5, 5, 7, 6, 6, 7, 3, 1, 5, 6, 1, 6, 2, 9, 10, 8, 10, 9, 8];
-  const pos = f.flatMap((i) => v[i]!);
-  const g = new InstancedBufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals();
-  return g;
+const LOAD_AT = 175, DROP_AT = 235;
+/** Keeps only nearby districts in memory. */
+export class Streamer {
+  readonly loaded = new Map<DistrictId, LoadedDistrict>();
+  private clock = 1;
+  constructor(private readonly tier: LiveTier, private readonly add: (d: LoadedDistrict) => void) {}
+  /** Returns true when the set of districts changed. */
+  update(x: number, z: number, dt: number): boolean {
+    this.clock += dt; if (this.clock < 0.4) return false; this.clock = 0;
+    let changed = false;
+    for (const id of Object.keys(CENTRES) as DistrictId[]) {
+      const [cx, cz] = CENTRES[id], d = Math.hypot(x - cx, z - cz), here = this.loaded.get(id);
+      if (here && d > DROP_AT) { here.dispose(); this.loaded.delete(id); changed = true; }
+      // One district per check, so two builds never land in the same frame.
+      else if (!here && !changed && d < LOAD_AT) { const next = loadDistrict(id, this.tier); if (next) { this.loaded.set(id, next); this.add(next); changed = true; } }
+    }
+    return changed;
+  }
+  get lamps() { return [...this.loaded.values()].flatMap((d) => d.data.lamps); }
+  dispose() { for (const d of this.loaded.values()) d.dispose(); this.loaded.clear(); }
 }
+const CENTRES: Record<DistrictId, readonly [number, number]> = { howrah: [30, -45], "college-street": [300, 40], kumartuli: [300, -230] };

@@ -4,12 +4,12 @@ import { CatmullRomCurve3, Vector3 } from "three/webgpu";
 type Stop = { p: [number, number, number]; t: [number, number, number]; fov: number; name?: string };
 export const STOPS: readonly Stop[] = [
   { p: [-6, 3.2, 46], t: [-16, 15, -150], fov: 36, name: "river" },
-  { p: [6, 21, 22], t: [-26, 22, -150], fov: 40 },
+  { p: [6, 21, 22], t: [-26, 22, -150], fov: 40, name: "rise" },
   { p: [49.6, 5.3, 9], t: [13, 14.6, -110], fov: 41, name: "ghat" },
-  { p: [54.6, 7.3, -7], t: [61.4, 7, -17.4], fov: 42, name: "tea" },
+  { p: [56.6, 7.05, -4.6], t: [59.4, 6.95, -15.5], fov: 40, name: "tea" },
   { p: [43.2, 5.4, -25], t: [48.6, 7.4, -47], fov: 44, name: "pavilion" },
-  { p: [24, 3, -22], t: [14, 5.4, -78], fov: 42, name: "boats" },
-  { p: [4, 4.4, -92], t: [-26, 27, -150], fov: 52, name: "under" },
+  { p: [27, 3.6, -20], t: [12, 7.4, -84], fov: 42, name: "boats" },
+  { p: [-2, 3.6, -104], t: [-24, 26, -150], fov: 56, name: "under" },
 ];
 
 const curve = (get: (s: Stop) => [number, number, number]) => new CatmullRomCurve3(STOPS.map((s) => new Vector3(...get(s))), false, "centripetal");

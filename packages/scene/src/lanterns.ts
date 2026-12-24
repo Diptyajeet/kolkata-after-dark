@@ -6,7 +6,7 @@ import { rgb, type Lamp, type V3 } from "./paper";
 const TINTS: V3[] = [rgb("#ff9b45"), rgb("#ffab58"), rgb("#ff8a35"), rgb("#ffb870"), rgb("#ff9b45"), rgb("#ff9b45"), rgb("#ffab58"), rgb("#ffb264"), rgb("#f0522c")];
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-type Item = { id: string; x: number; y: number; z: number; phase: number; tint: V3; bright: number; want: number; rise: number };
+type Item = { id: string; anchorId: string; x: number; y: number; z: number; phase: number; tint: V3; bright: number; want: number; rise: number };
 const NEAR = 75, GROUPED = 130, RISE_SECONDS = 7;
 
 function lanternGeometry(): InstancedBufferGeometry {
@@ -63,7 +63,7 @@ export class LanternField {
     const next = new Map<string, Item>();
     for (const l of lanterns) {
       const old = this.items.get(l.id), h = hash(l.id);
-      next.set(l.id, old ? Object.assign(old, { x: l.x, y: l.y, z: l.z }) : { id: l.id, x: l.x, y: l.y, z: l.z, phase: h, tint: TINTS[Math.floor(h * TINTS.length)]!, bright: 1, want: 1, rise: arriving.has(l.id) && !this.still ? 0 : 1 });
+      next.set(l.id, old ? Object.assign(old, { anchorId: l.anchorId, x: l.x, y: l.y, z: l.z }) : { id: l.id, anchorId: l.anchorId, x: l.x, y: l.y, z: l.z, phase: h, tint: TINTS[Math.floor(h * TINTS.length)]!, bright: 1, want: 1, rise: arriving.has(l.id) && !this.still ? 0 : 1 });
     }
     this.items = next; this.list = [...next.values()]; this.tree = new PointTree(this.list); this.dirty = true;
   }

@@ -73,7 +73,7 @@ const streaks = Fn(([origin, ray, side, tall]: N) => {
       const dist = length(to);
       const d = to.div(dist);
       const h = normalize(d.xz.add(vec2(0.0001)));
-      const az = flat.x.mul(h.y).sub(flat.y.mul(h.x)).mul(side);
+      const az = flat.x.mul(h.y).sub(flat.y.mul(h.x)).mul(side).mul(dist.mul(0.012).add(1));
       const el = ray.y.sub(d.y).mul(tall);
       const ahead = step(0, dot(flat, h));
       sum.addAssign((world.lightCol as N).element(i).mul(exp(az.mul(az).add(el.mul(el)).negate())).mul(ahead).mul(l.w).mul(float(1).div(dist.mul(0.016).add(1))));
@@ -149,7 +149,7 @@ export function waterMaterial(tier: Tier) {
     target = r.target;
   }
   let color: N = mix(deep, mirror, clamp(fres, 0, 1));
-  color = color.add(streaks(p, ray, float(tier === "low" ? 14 : 24), float(4.2)).mul(clamp(fres.mul(1.4).add(0.16), 0, 1)).mul(tier === "high" ? 1.7 : 2));
+  color = color.add(streaks(p, ray, float(tier === "low" ? 18 : 32), float(5.2)).mul(clamp(fres.mul(1.4).add(0.16), 0, 1)).mul(tier === "high" ? 1.15 : 1.35));
   m.colorNode = fogged(color, float(0.85));
   m.fog = false;
   return { material: m, target };
@@ -252,7 +252,7 @@ export function mistMaterial(strength: number, seed: number) {
   const near = smoothstep(10, 45, length(v));
   const dir: N = normalize(v);
   m.colorNode = skyColor(vec3(dir.x, 0.03, dir.z)).mul(1.08);
-  m.opacityNode = clamp(shape.mul(n.add(0.55)).mul(near).mul(world.mist).mul(strength), 0, 0.85);
+  m.opacityNode = clamp(shape.mul(n.add(0.55)).mul(near).mul(world.mist).mul(strength).mul(0.8), 0, 0.7);
   m.transparent = true; m.depthWrite = false; m.fog = false; m.side = DoubleSide;
   return m;
 }

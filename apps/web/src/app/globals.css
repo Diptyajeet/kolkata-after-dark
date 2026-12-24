@@ -1,1 +1,44 @@
-@import "tailwindcss"; html,body{height:100%;margin:0;background:#04110f}
+@import "tailwindcss";
+@theme {
+  --color-night: #04110f; --color-deep: #071c1f; --color-paper: #f1e6cf; --color-dim: #a9b8ae; --color-lamp: #ffb055; --color-ember: #ff7a4d; --color-line: #f1e6cf2e;
+  --font-memory: "Tiro Bangla", Georgia, "Noto Serif Bengali", serif; --font-quiet: "Hind Siliguri", system-ui, "Noto Sans Bengali", sans-serif;
+  --breakpoint-tall: 40rem;
+}
+@layer base {
+  html { background: var(--color-night); color: var(--color-paper); font-family: var(--font-quiet); -webkit-text-size-adjust: 100%; scrollbar-color: #35504c var(--color-night); }
+  body { min-height: 100dvh; font-size: 1rem; line-height: 1.55; }
+  html:lang(bn) body { line-height: 1.75; }
+  h1, h2, h3 { font-family: var(--font-memory); font-weight: 400; line-height: 1.16; text-wrap: balance; }
+  html:lang(bn) :is(h1, h2, h3), [lang="bn"] { line-height: 1.45; }
+  a, button, select, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--color-lamp); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: #ffb05555; }
+}
+@layer components {
+  .memory-text { font-family: var(--font-memory); font-size: 1.28rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
+  [lang="bn"].memory-text { line-height: 1.85; }
+  .quiet { color: var(--color-dim); font-size: .92rem; }
+  /* Links read as handwriting on a signboard: a thin line that thickens. */
+  .line { text-decoration: underline; text-decoration-color: #ffb05580; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .2s; }
+  .line:hover { text-decoration-color: var(--color-lamp); }
+  .act { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .35rem 1.15rem; border: 1px solid var(--color-line); color: var(--color-paper); background: #04110f99; transition: border-color .2s, background-color .2s; }
+  .act:hover:not(:disabled) { border-color: var(--color-lamp); }
+  .act-main { text-shadow: none; background: var(--color-lamp); border-color: var(--color-lamp); color: #231303; font-weight: 600; }
+  .act-main:hover:not(:disabled) { background: #ffc47e; }
+  .field { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; background: #04110fcc; color: var(--color-paper); border: 1px solid #f1e6cf66; font: inherit; }
+  .field::placeholder { color: #a9b8ae; }
+  .veil-text { text-shadow: 0 0 1.2em #04110f, 0 0 .5em #04110fd0, 0 1px 2px #04110f; }
+  /* A soft shadow behind words, so they stay readable over any light. */
+  .scrim { position: relative; isolation: isolate; }
+  .scrim::before { content: ""; position: absolute; inset: -4.5rem -6rem; z-index: -1; background: radial-gradient(closest-side, #04110f9e 20%, #04110f70 58%, transparent); }
+  .panel { background: linear-gradient(100deg, #04110fe6, #04110ff5 30%); }
+  .edge-fade { mask-image: linear-gradient(to right, transparent, #000 8%); }
+  input[type="range"].time { appearance: none; background: none; width: 100%; height: 2rem; }
+  input[type="range"].time::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #35504c, #c98d5e 22%, #e0b684 30%, #a3b2ab 50%, #dfa566 70%, #7a5128 80%, #35504c); }
+  input[type="range"].time::-moz-range-track { height: 2px; background: linear-gradient(90deg, #35504c, #c98d5e 22%, #e0b684 30%, #a3b2ab 50%, #dfa566 70%, #7a5128 80%, #35504c); }
+  input[type="range"].time::-webkit-slider-thumb { appearance: none; width: .8rem; height: 1.1rem; margin-top: -.5rem; border-radius: 45%; background: var(--color-lamp); box-shadow: 0 0 1rem #ffb055aa; }
+  input[type="range"].time::-moz-range-thumb { width: .8rem; height: 1.1rem; border: 0; border-radius: 45%; background: var(--color-lamp); }
+}
+::view-transition-group(root) { animation-duration: .28s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01s !important; } html { scroll-behavior: auto !important; } }
